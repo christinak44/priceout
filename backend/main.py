@@ -1,12 +1,20 @@
 import logging
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import AsyncIterator
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from infrastructure.database import create_tables
 from presentation.routes.report_price import router as price_router
+
+# Repo root (main.py lives in backend/); resolve web assets regardless of CWD.
+_ROOT = Path(__file__).resolve().parent.parent
+_VISUALIZATION = _ROOT / "visualization"
+_BRAND = _ROOT / "docs" / "brand"
 
 logging.basicConfig(level=logging.INFO)
 
@@ -77,3 +85,14 @@ app.include_router(price_router)
 @app.get("/health")
 async def health() -> dict[str, str]:
     return {"status": "ok"}
+
+
+@app.get("/", include_in_schema=False)
+async def landing() -> FileResponse:
+    """Marketing landing — links to the dashboard and the API docs."""
+    return FileResponse(_VISUALIZATION / "landing.html")
+
+
+# Serve the B2B dashboard and brand assets from the same origin as the API.
+app.mount("/assets", StaticFiles(directory=_BRAND), name="assets")
+app.mount("/dashboard", StaticFiles(directory=_VISUALIZATION, html=True), name="dashboard")
