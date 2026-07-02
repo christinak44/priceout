@@ -93,6 +93,12 @@ async def landing() -> FileResponse:
     return FileResponse(_VISUALIZATION / "landing.html")
 
 
+@app.get("/privacy", include_in_schema=False)
+async def privacy() -> FileResponse:
+    """Privacy policy — required for the Chrome Web Store listing."""
+    return FileResponse(_VISUALIZATION / "privacy.html")
+
+
 # Serve the B2B dashboard and brand assets from the same origin as the API.
 app.mount("/assets", StaticFiles(directory=_BRAND), name="assets")
 app.mount("/dashboard", StaticFiles(directory=_VISUALIZATION, html=True), name="dashboard")

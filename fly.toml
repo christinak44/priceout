@@ -1,0 +1,25 @@
+# Fly.io deploy config. Rename `app` to your unique Fly app name before deploy.
+# Quickstart in docs/DEPLOY.md. SQLite on a persistent volume is fine for a small
+# beta; swap PRICEPRISM_DATABASE_URL to a Postgres DSN when issue #3 lands.
+app = "priceprism"
+primary_region = "iad"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  PORT = "8080"
+  PRICEPRISM_DATABASE_URL = "sqlite+aiosqlite:////data/priceprism.db"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = true
+  auto_start_machines = true
+  min_machines_running = 0
+
+# Persistent volume so the SQLite DB survives restarts/redeploys.
+# Create once:  fly volumes create priceprism_data --size 1 --region iad
+[[mounts]]
+  source = "priceprism_data"
+  destination = "/data"
