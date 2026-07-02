@@ -2,7 +2,13 @@ from sqlalchemy import Boolean, DateTime, Float, Integer, String, func, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
-DATABASE_URL = "sqlite+aiosqlite:///./priceprism.db"
+import os
+
+# Deploy-configurable: set PRICEPRISM_DATABASE_URL to a persistent path/DSN in
+# production (e.g. a mounted volume, or a Postgres DSN once #3 lands).
+DATABASE_URL = os.environ.get(
+    "PRICEPRISM_DATABASE_URL", "sqlite+aiosqlite:///./priceprism.db"
+)
 
 engine = create_async_engine(DATABASE_URL, echo=False)
 

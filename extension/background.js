@@ -7,9 +7,22 @@
  *
  * Operates with credentials: 'omit' — no cookies or auth headers are ever
  * attached to outbound requests.
+ *
+ * The API base URL is configurable via the options page (chrome.storage.sync,
+ * key `apiBaseUrl`) so testers can point at the hosted backend without a
+ * rebuild. Falls back to localhost for local dev.
  */
 
-const API_URL = "http://localhost:8080/api/v1/report-price";
+const DEFAULT_API_BASE = "http://localhost:8080";
+
+function getApiBase() {
+  return new Promise((resolve) => {
+    chrome.storage.sync.get("apiBaseUrl", ({ apiBaseUrl }) => {
+      const value = (apiBaseUrl || "").trim().replace(/\/+$/, "");
+      resolve(value || DEFAULT_API_BASE);
+    });
+  });
+}
 
 chrome.runtime.onMessage.addListener((message, _sender, _sendResponse) => {
   if (message.type === "PRICE_NOT_FOUND") {
@@ -40,59 +53,61 @@ chrome.runtime.onMessage.addListener((message, _sender, _sendResponse) => {
 
       chrome.storage.local.set({ reportStatus: { state: "pending", ts: Date.now() } });
 
-      fetch(API_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "omit",
-        body: JSON.stringify({
-          url: pendingReport.url,
-          reported_price: pendingReport.price,
-          original_price: pendingReport.originalPrice || null,
-          currency: "USD",
-          product_name: pendingReport.productName,
-          device_type: pendingReport.deviceType || null,
-          is_logged_in: isLoggedIn,
-          is_prime_member: isPrimeMember,
-          region: region || null,
-        }),
-      })
-        .then((res) => res.json())
-        .then((data) => {
-          if (data.accepted) {
-            const delta = data.delta_from_crowd_pct;
-            const anomalous = delta != null && Math.abs(delta) > 15;
-
-            // Badge: red "!" only when user is paying MORE than crowd avg.
-            // Paying less is good for the consumer — no alarm needed.
-            if (delta != null && delta > 15) {
-              chrome.action.setBadgeText({ text: "!" });
-              chrome.action.setBadgeBackgroundColor({ color: "#e94560" });
-            } else {
-              chrome.action.setBadgeText({ text: "✓" });
-              chrome.action.setBadgeBackgroundColor({ color: "#2ecc71" });
-              setTimeout(() => chrome.action.setBadgeText({ text: "" }), 4000);
-            }
-
-            chrome.storage.local.set({
-              lastReport: {
-                rawUrl: pendingReport.url,
-                cleanUrl: data.clean_url,
-                price: pendingReport.price,
-                originalPrice: pendingReport.originalPrice || null,
-                productName: pendingReport.productName,
-                crowdAvg: data.crowd_avg,
-                deltaFromCrowdPct: delta,
-                anomalous,
-                timestamp: Date.now(),
-              },
-              reportStatus: { state: "success", ts: Date.now() },
-            });
-          }
+      getApiBase().then((base) => {
+        fetch(`${base}/api/v1/report-price`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "omit",
+          body: JSON.stringify({
+            url: pendingReport.url,
+            reported_price: pendingReport.price,
+            original_price: pendingReport.originalPrice || null,
+            currency: "USD",
+            product_name: pendingReport.productName,
+            device_type: pendingReport.deviceType || null,
+            is_logged_in: isLoggedIn,
+            is_prime_member: isPrimeMember,
+            region: region || null,
+          }),
         })
-        .catch((err) => {
-          chrome.storage.local.set({ reportStatus: { state: "error", ts: Date.now() } });
-          console.warn("[Priceprism] Report failed:", err.message);
-        });
+          .then((res) => res.json())
+          .then((data) => {
+            if (data.accepted) {
+              const delta = data.delta_from_crowd_pct;
+              const anomalous = delta != null && Math.abs(delta) > 15;
+
+              // Badge: red "!" only when user is paying MORE than crowd avg.
+              // Paying less is good for the consumer — no alarm needed.
+              if (delta != null && delta > 15) {
+                chrome.action.setBadgeText({ text: "!" });
+                chrome.action.setBadgeBackgroundColor({ color: "#e94560" });
+              } else {
+                chrome.action.setBadgeText({ text: "✓" });
+                chrome.action.setBadgeBackgroundColor({ color: "#2ecc71" });
+                setTimeout(() => chrome.action.setBadgeText({ text: "" }), 4000);
+              }
+
+              chrome.storage.local.set({
+                lastReport: {
+                  rawUrl: pendingReport.url,
+                  cleanUrl: data.clean_url,
+                  price: pendingReport.price,
+                  originalPrice: pendingReport.originalPrice || null,
+                  productName: pendingReport.productName,
+                  crowdAvg: data.crowd_avg,
+                  deltaFromCrowdPct: delta,
+                  anomalous,
+                  timestamp: Date.now(),
+                },
+                reportStatus: { state: "success", ts: Date.now() },
+              });
+            }
+          })
+          .catch((err) => {
+            chrome.storage.local.set({ reportStatus: { state: "error", ts: Date.now() } });
+            console.warn("[Priceprism] Report failed:", err.message);
+          });
+      });
     });
   }
 });
