@@ -27,11 +27,21 @@ fly deploy
 fly open                          # prints https://<app>.fly.dev
 ```
 
-## Option B — Render (no CLI)
+## Option B — Render (default, no CLI) ⭐
 
-New → **Web Service** → connect the GitHub repo → Render auto-detects the
-`Dockerfile`. Add a **Disk** (mount path `/data`, 1 GB) and set env
-`PRICEPRISM_DATABASE_URL=sqlite+aiosqlite:////data/priceprism.db`. Deploy.
+A Blueprint is committed (`render.yaml`), so this is one flow:
+
+1. Push the repo to GitHub (done).
+2. Render → **New → Blueprint** → connect `christinak44/priceprism`.
+3. Render reads `render.yaml`: a Docker web service, health check on `/health`,
+   a 1 GB disk mounted at `/data`, and `PRICEPRISM_DATABASE_URL` pointing there.
+4. Approve → deploy. Your API is at `https://priceprism.onrender.com` (or your
+   custom domain later).
+
+**Cost:** the disk needs a paid **Starter** instance (~$7/mo). The free tier is
+ephemeral and would lose crowd data on redeploy/spin-down — not suitable for a
+data-collecting beta. Seed prototype data after first deploy with
+`python scripts/seed_from_prototypes.py` (or start clean).
 
 ## Option C — Railway (no CLI)
 

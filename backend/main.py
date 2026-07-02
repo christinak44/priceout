@@ -78,13 +78,23 @@ _SWAGGER_HTML = """<!DOCTYPE html>
   <link rel="icon" href="/assets/priceprism-logo.png"/>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui.css"/>
   <style>
-    body { margin: 0; }
-    .swagger-ui .topbar { background: #3435b8; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    .pp-nav { display: flex; align-items: center; gap: 22px; padding: 14px 24px; background: #3435b8; }
+    .pp-nav a { color: #dfe0ff; text-decoration: none; font-size: 14px; }
+    .pp-nav a.brand { color: #fff; font-weight: 700; display: flex; align-items: center; gap: 9px; font-size: 16px; }
+    .pp-nav a:hover { color: #fff; }
+    .swagger-ui .topbar { display: none; }
     .swagger-ui .info .title { color: #1a1a2e; }
     .swagger-ui .btn.execute { background: #3435b8; border-color: #3435b8; }
     .swagger-ui .opblock.opblock-post .opblock-summary-method { background: #3435b8; }
   </style>
 </head><body>
+  <nav class="pp-nav">
+    <a class="brand" href="/"><img src="/assets/priceprism-logo.png" width="24" height="24"/> Priceprism</a>
+    <a href="/">Home</a>
+    <a href="/dashboard/">Dashboard</a>
+    <a href="/privacy">Privacy</a>
+  </nav>
   <div id="swagger-ui"></div>
   <script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui-bundle.js"></script>
   <script>window.ui = SwaggerUIBundle({ url: "/openapi.json", dom_id: "#swagger-ui" });</script>
