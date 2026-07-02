@@ -197,11 +197,34 @@
         color: var(--muted);
         margin-top: 4px;
       }
+
+      .nav {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 14px 0 16px; border-bottom: 1px solid var(--border); margin-bottom: 32px;
+      }
+      .nav-brand { display: flex; align-items: center; gap: 10px; text-decoration: none;
+        font-weight: 700; font-size: 16px; }
+      .nav-links { display: flex; gap: 22px; font-size: 14px; }
+      .nav-links a { color: var(--muted); text-decoration: none; }
+      .nav-links a:hover { color: var(--text); }
+      .nav-links a.active { color: var(--accent); }
     </style>
   </head>
   <body>
+    <nav class="nav">
+      <a class="nav-brand" href="/">
+        <img src="/assets/priceprism-logo.png" width="28" height="28" alt="" />
+        <span><span style="color:var(--accent)">Price</span><span style="color:var(--text)">prism</span></span>
+      </a>
+      <div class="nav-links">
+        <a href="/">Home</a>
+        <a href="/dashboard/" class="active">Dashboard</a>
+        <a href="/docs">API</a>
+        <a href="/privacy">Privacy</a>
+      </div>
+    </nav>
     <header>
-      <h1>Priceprism</h1>
+      <h1><span style="color:var(--accent)">Price</span><span style="color:var(--text)">prism</span></h1>
       <p class="tagline">Real prices, reported by real people. No affiliate links. No sponsored results.</p>
       <p class="sub">
         An independent price transparency project. Data is crowdsourced from volunteer users via the Priceprism browser extension.
@@ -219,7 +242,7 @@
         <div class="stat-label">Price reports collected</div>
       </div>
       <div class="stat-chip">
-        <div class="stat-value flagged" id="stat-flagged">—</div>
+        <div class="stat-value" id="stat-flagged">—</div>
         <div class="stat-label">Flagged for unusual spread</div>
       </div>
       <div class="stat-chip">

@@ -14,9 +14,18 @@
       body {
         background: var(--bg); color: var(--text);
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-        min-height: 100vh; display: flex; align-items: center; justify-content: center;
-        padding: 40px 24px;
+        min-height: 100vh; display: flex; flex-direction: column;
       }
+      .nav {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 16px 32px; border-bottom: 1px solid var(--border); background: var(--surface);
+      }
+      .nav-brand { display: flex; align-items: center; gap: 10px; text-decoration: none;
+        font-weight: 700; font-size: 16px; color: var(--text); }
+      .nav-links { display: flex; gap: 22px; font-size: 14px; }
+      .nav-links a { color: var(--muted); text-decoration: none; }
+      .nav-links a:hover { color: var(--text); }
+      main { flex: 1; display: flex; align-items: center; justify-content: center; padding: 40px 24px; }
       .wrap { max-width: 640px; text-align: center; }
       img.logo { width: 104px; height: 104px; margin-bottom: 22px; }
       h1 { font-size: 42px; letter-spacing: 0.3px; margin-bottom: 8px; }
@@ -24,38 +33,47 @@
       .tagline { font-size: 18px; color: var(--text); margin-bottom: 18px; }
       .sub { font-size: 14px; color: var(--muted); line-height: 1.6; margin-bottom: 32px; }
       .ctas { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
-      a.btn {
-        display: inline-block; padding: 12px 22px; border-radius: 8px;
-        font-size: 14px; font-weight: 600; text-decoration: none;
-      }
-      a.primary {
-        background: linear-gradient(135deg, var(--indigo), var(--violet));
-        color: #ffffff; border: 1px solid transparent;
-      }
+      a.btn { display: inline-block; padding: 12px 22px; border-radius: 8px;
+        font-size: 14px; font-weight: 600; text-decoration: none; }
+      a.primary { background: linear-gradient(135deg, var(--indigo), var(--violet));
+        color: #ffffff; border: 1px solid transparent; }
       a.ghost { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
       a.btn:hover { opacity: 0.92; }
       .foot { margin-top: 40px; font-size: 12px; color: var(--muted); line-height: 1.6; }
     </style>
   </head>
   <body>
-    <div class="wrap">
-      <img class="logo" src="/assets/priceprism-logo.png" alt="Priceprism" />
-      <h1>Price<span class="prism">prism</span></h1>
-      <p class="tagline">See the price behind your price.</p>
-      <p class="sub">
-        Retailers increasingly set prices around who they think you are. Priceprism
-        compares what real shoppers report across the crowd to surface likely
-        <strong>personalized / surveillance pricing</strong> — published as aggregate
-        findings, never user-level data.
-      </p>
-      <div class="ctas">
-        <a class="btn primary" href="/dashboard/">View the transparency dashboard</a>
-        <a class="btn ghost" href="/docs">Explore the data API</a>
+    <nav class="nav">
+      <a class="nav-brand" href="/">
+        <img src="/assets/priceprism-logo.png" width="28" height="28" alt="" />
+        <span>Price<span style="color:var(--indigo)">prism</span></span>
+      </a>
+      <div class="nav-links">
+        <a href="/dashboard/">Dashboard</a>
+        <a href="/docs">API</a>
+        <a href="/privacy">Privacy</a>
       </div>
-      <p class="foot">
-        Crowd-sourced from volunteer reports. No affiliate links, no scraping,
-        no personal data. An independent price-transparency project.
-      </p>
-    </div>
+    </nav>
+    <main>
+      <div class="wrap">
+        <img class="logo" src="/assets/priceprism-logo.png" alt="Priceprism" />
+        <h1>Price<span class="prism">prism</span></h1>
+        <p class="tagline">See the price behind your price.</p>
+        <p class="sub">
+          Retailers increasingly set prices around who they think you are. Priceprism
+          compares what real shoppers report across the crowd to surface likely
+          <strong>personalized / surveillance pricing</strong> — published as aggregate
+          findings, never user-level data.
+        </p>
+        <div class="ctas">
+          <a class="btn primary" href="/dashboard/">View the transparency dashboard</a>
+          <a class="btn ghost" href="/docs">Explore the data API</a>
+        </div>
+        <p class="foot">
+          Crowd-sourced from volunteer reports. No affiliate links, no scraping,
+          no personal data. An independent price-transparency project.
+        </p>
+      </div>
+    </main>
   </body>
 </html>

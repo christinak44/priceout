@@ -48,7 +48,9 @@ function buildStats(data) {
 
   document.getElementById("stat-products").textContent = data.length;
   document.getElementById("stat-reports").textContent = totalReports.toLocaleString();
-  document.getElementById("stat-flagged").textContent = flagged;
+  const flaggedEl = document.getElementById("stat-flagged");
+  flaggedEl.textContent = flagged;
+  flaggedEl.classList.toggle("flagged", flagged > 0);  // red only when > 0
   document.getElementById("stat-updated").textContent = latest ? timeAgo(latest) : "—";
 }
 
