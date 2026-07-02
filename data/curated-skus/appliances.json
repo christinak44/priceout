@@ -1,0 +1,42 @@
+[
+  {
+    "id": "appliances-refrigerator-placeholder-1",
+    "category": "appliances",
+    "retailer": "target",
+    "label": "French Door Refrigerator (placeholder)",
+    "example_url_pattern": "https://www.target.com/p/...",
+    "notes": "Placeholder — populate when appliances wedge opens"
+  },
+  {
+    "id": "appliances-dishwasher-placeholder-1",
+    "category": "appliances",
+    "retailer": "amazon",
+    "label": "Built-In Dishwasher (placeholder)",
+    "example_url_pattern": "https://www.amazon.com/dp/...",
+    "notes": "Placeholder — populate when appliances wedge opens"
+  },
+  {
+    "id": "appliances-washer-placeholder-1",
+    "category": "appliances",
+    "retailer": "target",
+    "label": "Front-Load Washer (placeholder)",
+    "example_url_pattern": "https://www.target.com/p/...",
+    "notes": "Placeholder — populate when appliances wedge opens"
+  },
+  {
+    "id": "appliances-dryer-placeholder-1",
+    "category": "appliances",
+    "retailer": "amazon",
+    "label": "Electric Dryer (placeholder)",
+    "example_url_pattern": "https://www.amazon.com/dp/...",
+    "notes": "Placeholder — populate when appliances wedge opens"
+  },
+  {
+    "id": "appliances-microwave-placeholder-1",
+    "category": "appliances",
+    "retailer": "target",
+    "label": "Over-the-Range Microwave (placeholder)",
+    "example_url_pattern": "https://www.target.com/p/...",
+    "notes": "Placeholder — populate when appliances wedge opens"
+  }
+]

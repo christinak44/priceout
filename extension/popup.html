@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Priceprism Reporter</title>
+    <style>
+      :root {
+        --bg: #1a1a2e;
+        --surface: #16213e;
+        --accent: #0f3460;
+        --highlight: #e94560;
+        --text: #eaeaea;
+        --muted: #8892a4;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        font-size: 13px;
+        width: 280px;
+        padding: 16px;
+      }
+
+      h1 {
+        font-size: 15px;
+        font-weight: 600;
+        margin-bottom: 12px;
+        color: var(--highlight);
+        letter-spacing: 0.5px;
+      }
+
+      .card {
+        background: var(--surface);
+        border-radius: 8px;
+        padding: 12px;
+        margin-bottom: 12px;
+      }
+
+      .label {
+        color: var(--muted);
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        margin-bottom: 4px;
+      }
+
+      .value {
+        font-size: 13px;
+        word-break: break-all;
+      }
+
+      .price-value {
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--highlight);
+      }
+
+      button {
+        width: 100%;
+        padding: 10px;
+        background: var(--highlight);
+        color: white;
+        border: none;
+        border-radius: 6px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        letter-spacing: 0.3px;
+      }
+
+      button:hover {
+        opacity: 0.88;
+      }
+
+      .empty {
+        color: var(--muted);
+        font-style: italic;
+      }
+
+      #crowd-delta {
+        display: none;
+        margin-top: 6px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      #alert-card {
+        display: none;
+        border-radius: 8px;
+        padding: 10px 12px;
+        margin-bottom: 12px;
+        font-size: 12px;
+        line-height: 1.5;
+      }
+
+      #alert-card.above {
+        background: rgba(233, 69, 96, 0.15);
+        border: 1px solid rgba(233, 69, 96, 0.4);
+        color: #e94560;
+      }
+
+      #alert-card.below {
+        background: rgba(46, 204, 113, 0.12);
+        border: 1px solid rgba(46, 204, 113, 0.35);
+        color: #2ecc71;
+      }
+
+      #alert-card .alert-headline {
+        font-weight: 700;
+        margin-bottom: 3px;
+        font-size: 13px;
+      }
+
+      .context-section {
+        margin-bottom: 12px;
+      }
+
+      .context-section .label {
+        margin-bottom: 8px;
+      }
+
+      .context-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 6px;
+        color: var(--text);
+        font-size: 12px;
+      }
+
+      .context-row input[type="checkbox"] {
+        width: 14px;
+        height: 14px;
+        accent-color: var(--highlight);
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+
+      .context-row label {
+        cursor: pointer;
+      }
+
+      select {
+        width: 100%;
+        margin-top: 2px;
+        padding: 6px 8px;
+        background: var(--accent);
+        color: var(--text);
+        border: 1px solid var(--muted);
+        border-radius: 4px;
+        font-size: 12px;
+        cursor: pointer;
+      }
+
+      select:focus {
+        outline: none;
+        border-color: var(--highlight);
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Priceprism Reporter</h1>
+
+    <div class="card">
+      <div class="label">Detected product</div>
+      <div class="value" id="product-name"><span class="empty">Detecting price…</span></div>
+    </div>
+
+    <div class="card">
+      <div class="label">URL</div>
+      <div class="value" id="clean-url"><span class="empty">—</span></div>
+    </div>
+
+    <div class="card">
+      <div class="label">Reported price</div>
+      <div class="price-value" id="price">—</div>
+      <div id="crowd-delta"></div>
+    </div>
+
+    <div id="alert-card">
+      <div class="alert-headline" id="alert-headline"></div>
+      <div id="alert-body"></div>
+    </div>
+
+    <div class="card context-section">
+      <div class="label">Help improve accuracy (optional)</div>
+      <div class="context-row">
+        <input type="checkbox" id="is-logged-in" />
+        <label for="is-logged-in">Logged in to this retailer</label>
+      </div>
+      <div class="context-row">
+        <input type="checkbox" id="is-prime-member" />
+        <label for="is-prime-member">Prime / loyalty member</label>
+      </div>
+      <!-- Values MUST match the Region Literal enum in
+           backend/presentation/schemas/price_report.py exactly (canonical set). -->
+      <select id="region">
+        <option value="">Select region…</option>
+        <option value="us-northeast">US — Northeast</option>
+        <option value="us-midwest">US — Midwest</option>
+        <option value="us-south">US — South</option>
+        <option value="us-west">US — West</option>
+        <option value="us-other">US — Other</option>
+        <option value="non-us">Outside US</option>
+      </select>
+    </div>
+
+    <button id="report-btn">Report Current Page</button>
+
+    <script src="popup.js"></script>
+  </body>
+</html>

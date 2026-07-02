@@ -1,0 +1,42 @@
+[
+  {
+    "id": "electronics-laptop-placeholder-1",
+    "category": "electronics",
+    "retailer": "amazon",
+    "label": "Ultrabook Laptop (placeholder)",
+    "example_url_pattern": "https://www.amazon.com/dp/...",
+    "notes": "Placeholder — populate when electronics wedge opens"
+  },
+  {
+    "id": "electronics-tv-placeholder-1",
+    "category": "electronics",
+    "retailer": "target",
+    "label": "55-inch 4K Smart TV (placeholder)",
+    "example_url_pattern": "https://www.target.com/p/...",
+    "notes": "Placeholder — populate when electronics wedge opens"
+  },
+  {
+    "id": "electronics-headphones-placeholder-1",
+    "category": "electronics",
+    "retailer": "amazon",
+    "label": "Wireless Noise-Cancelling Headphones (placeholder)",
+    "example_url_pattern": "https://www.amazon.com/dp/...",
+    "notes": "Placeholder — populate when electronics wedge opens"
+  },
+  {
+    "id": "electronics-tablet-placeholder-1",
+    "category": "electronics",
+    "retailer": "target",
+    "label": "10-inch Tablet (placeholder)",
+    "example_url_pattern": "https://www.target.com/p/...",
+    "notes": "Placeholder — populate when electronics wedge opens"
+  },
+  {
+    "id": "electronics-smartwatch-placeholder-1",
+    "category": "electronics",
+    "retailer": "amazon",
+    "label": "Fitness Smartwatch (placeholder)",
+    "example_url_pattern": "https://www.amazon.com/dp/...",
+    "notes": "Placeholder — populate when electronics wedge opens"
+  }
+]

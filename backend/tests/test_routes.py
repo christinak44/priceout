@@ -1,0 +1,188 @@
+"""
+Integration tests for the FastAPI routes.
+
+Uses the shared `client` (ASGITransport) and `session_factory` fixtures from
+conftest.py. asyncio_mode = "auto" — no @pytest.mark.asyncio needed.
+
+The optional-context and observation tests assert PERSISTENCE (they read the
+row back from the DB), not merely the HTTP status — closing the weak-coverage
+gap flagged in the merge blueprint for A's original 202-only assertion.
+"""
+
+import httpx
+import pytest
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import async_sessionmaker
+
+from infrastructure.database import PriceReport
+
+_VALID_PAYLOAD: dict[str, object] = {
+    "url": "https://shop.example.com/item/42",
+    "reported_price": 49.99,
+    "currency": "USD",
+    "product_name": "Test Widget",
+}
+
+
+# ---------------------------------------------------------------------------
+# POST /api/v1/report-price
+# ---------------------------------------------------------------------------
+
+
+async def test_report_price_returns_200(client: httpx.AsyncClient) -> None:
+    response = await client.post("/api/v1/report-price", json=_VALID_PAYLOAD)
+    assert response.status_code == 200
+    data = response.json()
+    assert data["accepted"] is True
+    assert "utm_" not in data["clean_url"]
+
+
+async def test_report_price_strips_utm(client: httpx.AsyncClient) -> None:
+    payload = {**_VALID_PAYLOAD, "url": "https://shop.example.com/item/42?utm_source=google&sku=ABC"}
+    response = await client.post("/api/v1/report-price", json=payload)
+    assert response.status_code == 200
+    clean_url = response.json()["clean_url"]
+    assert "utm_source" not in clean_url
+    assert "sku=ABC" in clean_url
+
+
+async def test_report_price_canonicalizes_host(client: httpx.AsyncClient) -> None:
+    # End-to-end proof the harvested canonicalizer runs in the route: host lowercased.
+    payload = {**_VALID_PAYLOAD, "url": "https://Shop.Example.COM/item/42#frag"}
+    response = await client.post("/api/v1/report-price", json=payload)
+    assert response.status_code == 200
+    assert response.json()["clean_url"] == "https://shop.example.com/item/42"
+
+
+async def test_report_price_invalid_price(client: httpx.AsyncClient) -> None:
+    payload = {**_VALID_PAYLOAD, "reported_price": -5}
+    response = await client.post("/api/v1/report-price", json=payload)
+    assert response.status_code == 422
+
+
+async def test_report_price_no_scheme_url(client: httpx.AsyncClient) -> None:
+    payload = {**_VALID_PAYLOAD, "url": "shop.example.com/item/42"}
+    response = await client.post("/api/v1/report-price", json=payload)
+    assert response.status_code == 422
+
+
+async def test_report_price_rejects_out_of_enum_region(client: httpx.AsyncClient) -> None:
+    # Constrained Literal enum guarantees non-identifying values — free-form rejected.
+    payload = {**_VALID_PAYLOAD, "region": "90210"}
+    response = await client.post("/api/v1/report-price", json=payload)
+    assert response.status_code == 422
+
+
+async def test_report_price_crowd_avg_on_second_report(client: httpx.AsyncClient) -> None:
+    first = await client.post("/api/v1/report-price", json=_VALID_PAYLOAD)
+    assert first.status_code == 200
+    assert first.json()["crowd_avg"] is None
+
+    second = await client.post("/api/v1/report-price", json=_VALID_PAYLOAD)
+    assert second.status_code == 200
+    assert second.json()["crowd_avg"] is not None
+
+
+async def test_report_price_rate_limit(client: httpx.AsyncClient) -> None:
+    import presentation.routes.report_price as rp
+
+    original_refill = rp._rate_limiter._refill_rate
+    rp._rate_limiter._refill_rate = 0.0  # freeze refill so the bucket exhausts
+    try:
+        statuses = [
+            (await client.post("/api/v1/report-price", json=_VALID_PAYLOAD)).status_code
+            for _ in range(101)
+        ]
+    finally:
+        rp._rate_limiter._refill_rate = original_refill
+
+    assert 429 in statuses
+
+
+# ---------------------------------------------------------------------------
+# Persistence (assert DB state, not just HTTP) — blueprint step 5
+# ---------------------------------------------------------------------------
+
+
+async def test_report_price_persists_observation(
+    client: httpx.AsyncClient,
+    session_factory: async_sessionmaker,
+) -> None:
+    response = await client.post("/api/v1/report-price", json=_VALID_PAYLOAD)
+    assert response.status_code == 200
+
+    async with session_factory() as session:
+        rows = (await session.execute(select(PriceReport))).scalars().all()
+    assert len(rows) == 1
+    assert rows[0].clean_url == "https://shop.example.com/item/42"
+    assert rows[0].reported_price == pytest.approx(49.99)
+
+
+async def test_report_price_persists_optional_context(
+    client: httpx.AsyncClient,
+    session_factory: async_sessionmaker,
+) -> None:
+    payload = {
+        **_VALID_PAYLOAD,
+        "original_price": 79.99,
+        "region": "us-west",
+        "is_logged_in": True,
+        "is_prime_member": False,
+        "device_type": "desktop",
+    }
+    response = await client.post("/api/v1/report-price", json=payload)
+    assert response.status_code == 200
+
+    async with session_factory() as session:
+        row = (await session.execute(select(PriceReport))).scalars().one()
+
+    # The coarse context actually landed in the row — not just a 200.
+    assert row.region == "us-west"
+    assert row.is_logged_in is True
+    assert row.is_prime_member is False
+    assert row.device_type == "desktop"
+    assert row.original_price == pytest.approx(79.99)
+
+
+# ---------------------------------------------------------------------------
+# GET /api/v1/prices
+# ---------------------------------------------------------------------------
+
+
+async def test_get_prices_empty(client: httpx.AsyncClient) -> None:
+    response = await client.get("/api/v1/prices")
+    assert response.status_code == 200
+    assert response.json() == []
+
+
+async def test_get_prices_returns_summary(client: httpx.AsyncClient) -> None:
+    post_r = await client.post("/api/v1/report-price", json=_VALID_PAYLOAD)
+    assert post_r.status_code == 200
+
+    response = await client.get("/api/v1/prices")
+    assert response.status_code == 200
+    summaries = response.json()
+    assert len(summaries) == 1
+    summary = summaries[0]
+    assert summary["clean_url"] == "https://shop.example.com/item/42"
+    assert summary["avg_price"] == pytest.approx(49.99)
+    assert summary["report_count"] == 1
+
+
+async def test_get_prices_spread_increases_with_variance(client: httpx.AsyncClient) -> None:
+    await client.post("/api/v1/report-price", json={**_VALID_PAYLOAD, "reported_price": 100.0})
+    await client.post("/api/v1/report-price", json={**_VALID_PAYLOAD, "reported_price": 200.0})
+    response = await client.get("/api/v1/prices")
+    assert response.status_code == 200
+    assert response.json()[0]["spread_pct"] == pytest.approx(100.0)
+
+
+async def test_prices_lookup_roundtrip(client: httpx.AsyncClient) -> None:
+    await client.post("/api/v1/report-price", json=_VALID_PAYLOAD)
+    response = await client.get(
+        "/api/v1/prices/lookup", params={"url": "https://shop.example.com/item/42"}
+    )
+    assert response.status_code == 200
+    body = response.json()
+    assert body is not None
+    assert body["clean_url"] == "https://shop.example.com/item/42"

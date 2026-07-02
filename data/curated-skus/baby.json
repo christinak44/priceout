@@ -1,0 +1,154 @@
+[
+  {
+    "id": "baby-diapers-pampers-swaddlers-size-1",
+    "category": "baby",
+    "retailer": "target",
+    "label": "Pampers Swaddlers Size 1 (31 ct)",
+    "example_url_pattern": "https://www.target.com/p/pampers-swaddlers-size-1/-/A-12345678",
+    "notes": "High repeat purchase; FTC-relevant category"
+  },
+  {
+    "id": "baby-diapers-huggies-little-snugglers-size-2",
+    "category": "baby",
+    "retailer": "amazon",
+    "label": "Huggies Little Snugglers Size 2 (84 ct)",
+    "example_url_pattern": "https://www.amazon.com/dp/B00EXAMPLE1",
+    "notes": "Brand leader; frequent Subscribe & Save pricing"
+  },
+  {
+    "id": "baby-diapers-luvs-pro-leak-guards-size-3",
+    "category": "baby",
+    "retailer": "target",
+    "label": "Luvs Pro Level Leak Guards Size 3 (66 ct)",
+    "example_url_pattern": "https://www.target.com/p/luvs-pro-level-leak-guards-size-3/-/A-23456789",
+    "notes": "Value-tier benchmark for diaper price deltas"
+  },
+  {
+    "id": "baby-diapers-honest-overnight-size-4",
+    "category": "baby",
+    "retailer": "amazon",
+    "label": "Honest Overnight Diapers Size 4 (52 ct)",
+    "example_url_pattern": "https://www.amazon.com/dp/B00EXAMPLE2",
+    "notes": "Premium/natural segment; higher unit price variance"
+  },
+  {
+    "id": "baby-wipes-pampers-sensitive",
+    "category": "baby",
+    "retailer": "target",
+    "label": "Pampers Sensitive Baby Wipes (504 ct)",
+    "example_url_pattern": "https://www.target.com/p/pampers-sensitive-wipes/-/A-34567890",
+    "notes": "Bundled with diaper promos; high cart attach rate"
+  },
+  {
+    "id": "baby-wipes-huggies-natural-care",
+    "category": "baby",
+    "retailer": "amazon",
+    "label": "Huggies Natural Care Sensitive Wipes (768 ct)",
+    "example_url_pattern": "https://www.amazon.com/dp/B00EXAMPLE3",
+    "notes": "Bulk-pack pricing common; good cross-retailer compare"
+  },
+  {
+    "id": "baby-wipes-waterwipes",
+    "category": "baby",
+    "retailer": "target",
+    "label": "WaterWipes Sensitive Newborn Wipes (720 ct)",
+    "example_url_pattern": "https://www.target.com/p/waterwipes-sensitive/-/A-45678901",
+    "notes": "Premium wipe segment; smaller pack sizes on shelf"
+  },
+  {
+    "id": "baby-formula-enfamil-neuropro-infant",
+    "category": "baby",
+    "retailer": "amazon",
+    "label": "Enfamil NeuroPro Infant Formula Powder (20.7 oz)",
+    "example_url_pattern": "https://www.amazon.com/dp/B00EXAMPLE4",
+    "notes": "FTC-relevant; WIC-adjacent pricing scrutiny"
+  },
+  {
+    "id": "baby-formula-similac-360-total-care",
+    "category": "baby",
+    "retailer": "target",
+    "label": "Similac 360 Total Care Infant Formula (30.8 oz)",
+    "example_url_pattern": "https://www.target.com/p/similac-360-total-care/-/A-56789012",
+    "notes": "Top seller; club-size vs standard pack price spread"
+  },
+  {
+    "id": "baby-formula-gerber-good-start-gentle",
+    "category": "baby",
+    "retailer": "amazon",
+    "label": "Gerber Good Start GentlePro Powder (32 oz)",
+    "example_url_pattern": "https://www.amazon.com/dp/B00EXAMPLE5",
+    "notes": "Mid-tier formula; frequent digital coupons"
+  },
+  {
+    "id": "baby-monitor-vtech-dm221",
+    "category": "baby",
+    "retailer": "target",
+    "label": "VTech DM221 Audio Baby Monitor",
+    "example_url_pattern": "https://www.target.com/p/vtech-dm221-audio-monitor/-/A-67890123",
+    "notes": "Entry-level monitor; stable MSRP with seasonal drops"
+  },
+  {
+    "id": "baby-monitor-nanit-pro",
+    "category": "baby",
+    "retailer": "amazon",
+    "label": "Nanit Pro Smart Baby Monitor",
+    "example_url_pattern": "https://www.amazon.com/dp/B00EXAMPLE6",
+    "notes": "Premium connected device; subscription upsell affects total cost"
+  },
+  {
+    "id": "baby-monitor-owlet-dream-sock",
+    "category": "baby",
+    "retailer": "target",
+    "label": "Owlet Dream Sock Smart Baby Monitor",
+    "example_url_pattern": "https://www.target.com/p/owlet-dream-sock/-/A-78901234",
+    "notes": "Wearable monitor; FDA messaging changes affect demand"
+  },
+  {
+    "id": "baby-stroller-graco-modes-pramette",
+    "category": "baby",
+    "retailer": "amazon",
+    "label": "Graco Modes Pramette Travel System",
+    "example_url_pattern": "https://www.amazon.com/dp/B00EXAMPLE7",
+    "notes": "Travel-system bundle; large price swings on Prime Day"
+  },
+  {
+    "id": "baby-stroller-uppababy-vista-v2",
+    "category": "baby",
+    "retailer": "target",
+    "label": "UPPAbaby Vista V2 Stroller",
+    "example_url_pattern": "https://www.target.com/p/uppababy-vista-v2/-/A-89012345",
+    "notes": "Premium stroller; rarely discounted; good stability baseline"
+  },
+  {
+    "id": "baby-stroller-baby-jogger-city-mini-gt2",
+    "category": "baby",
+    "retailer": "amazon",
+    "label": "Baby Jogger City Mini GT2 Stroller",
+    "example_url_pattern": "https://www.amazon.com/dp/B00EXAMPLE8",
+    "notes": "Mid-range jogger; color variants differ in price"
+  },
+  {
+    "id": "baby-carseat-chicco-keyfit-35",
+    "category": "baby",
+    "retailer": "target",
+    "label": "Chicco KeyFit 35 Infant Car Seat",
+    "example_url_pattern": "https://www.target.com/p/chicco-keyfit-35/-/A-90123456",
+    "notes": "Hospital-discharge list staple; safety-regulated category"
+  },
+  {
+    "id": "baby-carseat-graco-extend2fit-convertible",
+    "category": "baby",
+    "retailer": "amazon",
+    "label": "Graco Extend2Fit Convertible Car Seat",
+    "example_url_pattern": "https://www.amazon.com/dp/B00EXAMPLE9",
+    "notes": "Convertible seat; long purchase cycle, big SKU price range"
+  },
+  {
+    "id": "baby-carseat-nuna-pipa-rx",
+    "category": "baby",
+    "retailer": "target",
+    "label": "Nuna Pipa Rx Infant Car Seat + Relx Base",
+    "example_url_pattern": "https://www.target.com/p/nuna-pipa-rx/-/A-01234567",
+    "notes": "Luxury infant seat; boutique vs mass-retailer price gap"
+  }
+]
