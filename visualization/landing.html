@@ -6,8 +6,9 @@
     <title>Priceprism — See the price behind your price</title>
     <style>
       :root {
-        --bg: #16130e; --surface: #201b13; --border: #2f2619;
-        --accent: #e8833a; --gold: #f2b45a; --text: #ece4d8; --muted: #a1917d;
+        --bg: #f7f7fb; --surface: #ffffff; --border: #e6e6f0;
+        --indigo: #3435b8; --indigo-bright: #6d6af7; --violet: #851dca;
+        --text: #1a1a2e; --muted: #5b5b6b;
       }
       * { box-sizing: border-box; margin: 0; padding: 0; }
       body {
@@ -17,19 +18,22 @@
         padding: 40px 24px;
       }
       .wrap { max-width: 640px; text-align: center; }
-      img.logo { width: 96px; height: 96px; border-radius: 20px; margin-bottom: 20px; }
-      h1 { font-size: 40px; letter-spacing: 0.5px; margin-bottom: 8px; }
-      h1 .prism { color: var(--accent); }
+      img.logo { width: 104px; height: 104px; margin-bottom: 22px; }
+      h1 { font-size: 42px; letter-spacing: 0.3px; margin-bottom: 8px; }
+      h1 .prism { color: var(--indigo); }
       .tagline { font-size: 18px; color: var(--text); margin-bottom: 18px; }
       .sub { font-size: 14px; color: var(--muted); line-height: 1.6; margin-bottom: 32px; }
       .ctas { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
       a.btn {
         display: inline-block; padding: 12px 22px; border-radius: 8px;
-        font-size: 14px; font-weight: 600; text-decoration: none; border: 1px solid var(--border);
+        font-size: 14px; font-weight: 600; text-decoration: none;
       }
-      a.primary { background: linear-gradient(135deg, var(--accent), var(--gold)); color: #201b13; border-color: var(--accent); }
-      a.ghost { background: var(--surface); color: var(--text); }
-      a.btn:hover { opacity: 0.9; }
+      a.primary {
+        background: linear-gradient(135deg, var(--indigo), var(--violet));
+        color: #ffffff; border: 1px solid transparent;
+      }
+      a.ghost { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+      a.btn:hover { opacity: 0.92; }
       .foot { margin-top: 40px; font-size: 12px; color: var(--muted); line-height: 1.6; }
     </style>
   </head>

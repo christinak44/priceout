@@ -15,8 +15,8 @@ function spreadClass(pct) {
 }
 
 function spreadColor(pct) {
-  if (pct > 20) return "#e94560";
-  if (pct > 10) return "#f39c12";
+  if (pct > 20) return "#e0556b";
+  if (pct > 10) return "#e0a33a";
   return "#2ecc71";
 }
 
@@ -114,11 +114,11 @@ function buildChart(data) {
         },
       },
       scales: {
-        x: { ticks: { color: "#8b949e" }, grid: { color: "#21262d" } },
+        x: { ticks: { color: "#9a97b0" }, grid: { color: "#2a2740" } },
         y: {
-          ticks: { color: "#8b949e", callback: (v) => v + "%" },
-          grid: { color: "#21262d" },
-          title: { display: true, text: "Price Spread (%)", color: "#8b949e" },
+          ticks: { color: "#9a97b0", callback: (v) => v + "%" },
+          grid: { color: "#2a2740" },
+          title: { display: true, text: "Price Spread (%)", color: "#9a97b0" },
         },
       },
     },

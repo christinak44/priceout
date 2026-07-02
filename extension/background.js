@@ -41,7 +41,7 @@ chrome.runtime.onMessage.addListener((message, _sender, _sendResponse) => {
     });
     // Badge indicates a price is ready to report.
     chrome.action.setBadgeText({ text: "$" });
-    chrome.action.setBadgeBackgroundColor({ color: "#8892a4" });
+    chrome.action.setBadgeBackgroundColor({ color: "#9a97b0" });
     return;
   }
 
@@ -80,10 +80,10 @@ chrome.runtime.onMessage.addListener((message, _sender, _sendResponse) => {
               // Paying less is good for the consumer — no alarm needed.
               if (delta != null && delta > 15) {
                 chrome.action.setBadgeText({ text: "!" });
-                chrome.action.setBadgeBackgroundColor({ color: "#e94560" });
+                chrome.action.setBadgeBackgroundColor({ color: "#dc2626" });
               } else {
                 chrome.action.setBadgeText({ text: "✓" });
-                chrome.action.setBadgeBackgroundColor({ color: "#2ecc71" });
+                chrome.action.setBadgeBackgroundColor({ color: "#10b981" });
                 setTimeout(() => chrome.action.setBadgeText({ text: "" }), 4000);
               }
 

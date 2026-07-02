@@ -5,7 +5,7 @@ from typing import AsyncIterator
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 
 from infrastructure.database import create_tables
@@ -68,7 +68,27 @@ app = FastAPI(
     contact={"name": "Priceprism", "email": "hello@priceprism.io"},
     license_info={"name": "Data use subject to Priceprism Terms of Service"},
     lifespan=lifespan,
+    docs_url=None,  # replaced by a brand-themed Swagger page below
 )
+
+_SWAGGER_HTML = """<!DOCTYPE html>
+<html><head>
+  <meta charset="utf-8"/>
+  <title>Priceprism API — Docs</title>
+  <link rel="icon" href="/assets/priceprism-logo.png"/>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui.css"/>
+  <style>
+    body { margin: 0; }
+    .swagger-ui .topbar { background: #3435b8; }
+    .swagger-ui .info .title { color: #1a1a2e; }
+    .swagger-ui .btn.execute { background: #3435b8; border-color: #3435b8; }
+    .swagger-ui .opblock.opblock-post .opblock-summary-method { background: #3435b8; }
+  </style>
+</head><body>
+  <div id="swagger-ui"></div>
+  <script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui-bundle.js"></script>
+  <script>window.ui = SwaggerUIBundle({ url: "/openapi.json", dom_id: "#swagger-ui" });</script>
+</body></html>"""
 
 # Allow requests from browser extensions (chrome-extension://*) and localhost
 # dev tooling. Lock this down to specific origins in production.
@@ -97,6 +117,12 @@ async def landing() -> FileResponse:
 async def privacy() -> FileResponse:
     """Privacy policy — required for the Chrome Web Store listing."""
     return FileResponse(_VISUALIZATION / "privacy.html")
+
+
+@app.get("/docs", include_in_schema=False)
+async def custom_docs() -> HTMLResponse:
+    """Brand-themed Swagger UI (indigo topbar + Priceprism favicon)."""
+    return HTMLResponse(_SWAGGER_HTML)
 
 
 # Serve the B2B dashboard and brand assets from the same origin as the API.

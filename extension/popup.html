@@ -5,12 +5,13 @@
     <title>Priceprism Reporter</title>
     <style>
       :root {
-        --bg: #16130e;
-        --surface: #201b13;
-        --accent: #2f2619;
-        --highlight: #e8833a;
-        --text: #ece4d8;
-        --muted: #a1917d;
+        --bg: #f7f7fb;
+        --surface: #ffffff;
+        --accent: #eef0f8;
+        --highlight: #3435b8;
+        --text: #1a1a2e;
+        --muted: #6b6b80;
+        --border: #e6e6f0;
       }
 
       * {
@@ -38,6 +39,7 @@
 
       .card {
         background: var(--surface);
+        border: 1px solid var(--border);
         border-radius: 8px;
         padding: 12px;
         margin-bottom: 12px;
@@ -101,15 +103,15 @@
       }
 
       #alert-card.above {
-        background: rgba(233, 69, 96, 0.15);
-        border: 1px solid rgba(233, 69, 96, 0.4);
-        color: #e94560;
+        background: rgba(220, 38, 38, 0.08);
+        border: 1px solid rgba(220, 38, 38, 0.3);
+        color: #dc2626;
       }
 
       #alert-card.below {
-        background: rgba(46, 204, 113, 0.12);
-        border: 1px solid rgba(46, 204, 113, 0.35);
-        color: #2ecc71;
+        background: rgba(5, 150, 105, 0.08);
+        border: 1px solid rgba(5, 150, 105, 0.3);
+        color: #059669;
       }
 
       #alert-card .alert-headline {

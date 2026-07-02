@@ -76,7 +76,7 @@ function renderLastReport(report) {
   const deltaEl = document.getElementById("crowd-delta");
   if (report.crowdAvg != null && report.deltaFromCrowdPct != null) {
     const sign = report.deltaFromCrowdPct > 0 ? "+" : "";
-    const color = Math.abs(report.deltaFromCrowdPct) > 15 ? "#e94560" : "#2ecc71";
+    const color = Math.abs(report.deltaFromCrowdPct) > 15 ? "#dc2626" : "#059669";
     deltaEl.innerHTML = `Crowd avg: <strong>$${report.crowdAvg.toFixed(2)}</strong>
       &nbsp;<span style="color:${color}">${sign}${report.deltaFromCrowdPct.toFixed(1)}% vs crowd</span>`;
     deltaEl.style.display = "block";
@@ -100,17 +100,17 @@ function applyStatus(state) {
       break;
     case "success":
       btn.textContent = "Reported ✓";
-      btn.style.background = "#2ecc71";
+      btn.style.background = "#059669";
       setTimeout(resetBtn, 2500);
       break;
     case "error":
       btn.textContent = "Failed — server down?";
-      btn.style.background = "#e94560";
+      btn.style.background = "#dc2626";
       setTimeout(resetBtn, 3000);
       break;
     case "not_found":
       btn.textContent = "No price found on page";
-      btn.style.background = "#8892a4";
+      btn.style.background = "#9a97b0";
       setTimeout(resetBtn, 2500);
       break;
   }
