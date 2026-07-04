@@ -41,38 +41,29 @@ class PriceReport(Base):
     device_type: Mapped[str | None] = mapped_column(String(16), nullable=True)
 
 
+# Legacy column back-fills for pre-existing SQLite dev DBs. New deploys and
+# Postgres get the full schema from Base.metadata.create_all, so these only run
+# on SQLite (and use SQLite type names).
+_SQLITE_COLUMN_MIGRATIONS = (
+    "ALTER TABLE price_reports ADD COLUMN original_price REAL",
+    "ALTER TABLE price_reports ADD COLUMN verified_price REAL",
+    "ALTER TABLE price_reports ADD COLUMN verified_at DATETIME",
+    "ALTER TABLE price_reports ADD COLUMN region VARCHAR(32)",
+    "ALTER TABLE price_reports ADD COLUMN is_prime_member BOOLEAN",
+    "ALTER TABLE price_reports ADD COLUMN is_logged_in BOOLEAN",
+    "ALTER TABLE price_reports ADD COLUMN device_type VARCHAR(16)",
+)
+
+
 async def create_tables() -> None:
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
-        # Inline migration — safe to run repeatedly on existing DBs
-        try:
-            await conn.execute(text("ALTER TABLE price_reports ADD COLUMN original_price REAL"))
-        except Exception:
-            pass  # Column already exists
-        try:
-            await conn.execute(text("ALTER TABLE price_reports ADD COLUMN verified_price REAL"))
-        except Exception:
-            pass  # Column already exists
-        try:
-            await conn.execute(text("ALTER TABLE price_reports ADD COLUMN verified_at DATETIME"))
-        except Exception:
-            pass  # Column already exists
-        try:
-            await conn.execute(text("ALTER TABLE price_reports ADD COLUMN region VARCHAR(32)"))
-        except Exception:
-            pass  # Column already exists
-        try:
-            await conn.execute(text("ALTER TABLE price_reports ADD COLUMN is_prime_member BOOLEAN"))
-        except Exception:
-            pass  # Column already exists
-        try:
-            await conn.execute(text("ALTER TABLE price_reports ADD COLUMN is_logged_in BOOLEAN"))
-        except Exception:
-            pass  # Column already exists
-        try:
-            await conn.execute(text("ALTER TABLE price_reports ADD COLUMN device_type VARCHAR(16)"))
-        except Exception:
-            pass  # Column already exists
+        if DATABASE_URL.startswith("sqlite"):
+            for statement in _SQLITE_COLUMN_MIGRATIONS:
+                try:
+                    await conn.execute(text(statement))
+                except Exception:
+                    pass  # column already exists
 
 
 async def get_session() -> AsyncSession:  # type: ignore[return]
