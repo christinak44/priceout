@@ -102,15 +102,18 @@ class PriceReportRepository:
 
     async def get_crowd_summary(self) -> list[CrowdSummary]:
         """Aggregate crowd data grouped by URL — foundation of the B2B data API."""
+        # product_name/currency are aggregated (not just selected) so this is
+        # valid under Postgres' strict GROUP BY — SQLite is lenient, Postgres is
+        # not. func.max picks one deterministic value per URL group.
         result = await self._session.execute(
             select(
                 PriceReport.clean_url,
-                PriceReport.product_name,
+                func.max(PriceReport.product_name).label("product_name"),
                 func.count(PriceReport.id).label("report_count"),
                 func.avg(PriceReport.reported_price).label("avg_price"),
                 func.min(PriceReport.reported_price).label("min_price"),
                 func.max(PriceReport.reported_price).label("max_price"),
-                PriceReport.currency,
+                func.max(PriceReport.currency).label("currency"),
                 func.max(PriceReport.created_at).label("last_reported_at"),
             ).group_by(PriceReport.clean_url)
             .order_by(func.count(PriceReport.id).desc())
