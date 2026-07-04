@@ -1,24 +1,20 @@
-# Render Blueprint — default deploy target for the Priceprism backend.
-# In Render: New → Blueprint → connect the GitHub repo → it reads this file.
+# Render Blueprint — Priceprism FastAPI backend.
+# In Render: New + → Blueprint → connect the GitHub repo → it reads this file.
 #
-# Persistence note: SQLite lives on the mounted disk at /data. Render disks
-# require a paid instance (Starter ~$7/mo); the free tier has ephemeral storage
-# and would lose crowd data on redeploy/spin-down. For a data-collecting beta,
-# use the Starter plan below. Swap to Postgres (issue #3) later to go bigger.
+# Data lives in Supabase Postgres (not on a Render disk), so no persistent volume
+# is needed and the free plan is fine. PRICEPRISM_DATABASE_URL is marked
+# `sync: false` — Render prompts for it at deploy and stores it as a secret
+# (it contains the DB password, so it must NOT be committed here).
 services:
   - type: web
-    name: priceprism
+    name: priceprism-api
     runtime: docker
-    plan: starter
+    plan: free
     dockerfilePath: ./Dockerfile
     healthCheckPath: /health
     autoDeploy: true
     envVars:
-      - key: PRICEPRISM_DATABASE_URL
-        value: sqlite+aiosqlite:////data/priceprism.db
       - key: USE_MOCK_DATA
         value: "true"
-    disk:
-      name: priceprism-data
-      mountPath: /data
-      sizeGB: 1
+      - key: PRICEPRISM_DATABASE_URL
+        sync: false
