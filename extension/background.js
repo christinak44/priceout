@@ -13,7 +13,8 @@
  * rebuild. Falls back to localhost for local dev.
  */
 
-const DEFAULT_API_BASE = "http://localhost:8080";
+// Production API (Render). Local devs can override via the Options page.
+const DEFAULT_API_BASE = "https://priceprism-api.onrender.com";
 
 function getApiBase() {
   return new Promise((resolve) => {
