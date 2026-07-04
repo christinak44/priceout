@@ -173,8 +173,9 @@ export function DashboardView() {
           personalized pricing. Rows with fewer than 5 reports are shown at reduced opacity and
           should be treated as early signals, not conclusions.
         </p>
-        <table className={styles.table}>
-          <thead>
+        <div className={styles.tableWrap}>
+          <table className={styles.table}>
+            <thead>
             <tr>
               <th className={styles.th}>Product</th>
               <th className={styles.th}>Lowest Seen</th>
@@ -186,6 +187,13 @@ export function DashboardView() {
             </tr>
           </thead>
           <tbody>
+            {status === "loading" && (
+              <tr>
+                <td className={styles.loadingCell} colSpan={7}>
+                  Loading crowd data…
+                </td>
+              </tr>
+            )}
             {status === "empty" && (
               <tr>
                 <td className={styles.msgCell} colSpan={7}>
@@ -232,7 +240,8 @@ export function DashboardView() {
                 );
               })}
           </tbody>
-        </table>
+          </table>
+        </div>
       </section>
 
       <section className={styles.section}>

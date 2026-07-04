@@ -21,6 +21,24 @@
 
 .links a {
   text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.brand img {
+  transition: transform 0.2s ease;
+}
+.brand:hover img {
+  transform: rotate(-6deg);
+}
+
+@media (max-width: 600px) {
+  .light {
+    padding: 14px 18px;
+  }
+  .links {
+    gap: 14px;
+    font-size: 13px;
+  }
 }
 
 /* Light variant — landing (full-bleed bar) */

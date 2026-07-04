@@ -17,12 +17,25 @@
 .wrap {
   max-width: 640px;
   text-align: center;
+  animation: rise 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .logo {
   width: 104px;
   height: 104px;
   margin-bottom: 22px;
+  filter: drop-shadow(0 8px 24px rgba(52, 53, 184, 0.18));
 }
 
 .title {
@@ -62,16 +75,20 @@
   font-size: 14px;
   font-weight: 600;
   text-decoration: none;
-}
-
-.btn:hover {
-  opacity: 0.92;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease,
+    border-color 0.15s ease;
 }
 
 .primary {
   background: linear-gradient(135deg, #3435b8, #851dca);
   color: #ffffff;
   border: 1px solid transparent;
+  box-shadow: 0 2px 10px rgba(52, 53, 184, 0.2);
+}
+
+.primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px rgba(52, 53, 184, 0.32);
 }
 
 .ghost {
@@ -80,9 +97,29 @@
   border: 1px solid #e6e6f0;
 }
 
+.ghost:hover {
+  border-color: #c9c9dd;
+  background: #fbfbfe;
+}
+
 .foot {
   margin-top: 40px;
   font-size: 12px;
   color: #5b5b6b;
   line-height: 1.6;
+}
+
+@media (max-width: 600px) {
+  .title {
+    font-size: 34px;
+  }
+  .tagline {
+    font-size: 16px;
+  }
+  .ctas {
+    flex-direction: column;
+  }
+  .btn {
+    width: 100%;
+  }
 }

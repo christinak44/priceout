@@ -54,6 +54,11 @@
   padding: 14px 20px;
   flex: 1;
   min-width: 140px;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+.statChip:hover {
+  border-color: #3a3760;
+  transform: translateY(-1px);
 }
 
 .statValue {
@@ -96,10 +101,23 @@
   line-height: 1.5;
 }
 
+.tableWrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
 .table {
   width: 100%;
   border-collapse: collapse;
   font-size: 13px;
+  min-width: 640px;
+}
+
+.table tbody tr {
+  transition: background 0.12s ease;
+}
+.table tbody tr:hover {
+  background: rgba(109, 106, 247, 0.06);
 }
 
 .th {
@@ -213,4 +231,31 @@
 }
 .errCell {
   color: #e0556b;
+}
+.loadingCell {
+  text-align: center;
+  color: #9a97b0;
+  padding: 32px;
+  animation: pulse 1.2s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 600px) {
+  .container {
+    padding: 24px 16px;
+  }
+  .statChip {
+    min-width: calc(50% - 8px);
+  }
+  .title {
+    font-size: 22px;
+  }
 }
