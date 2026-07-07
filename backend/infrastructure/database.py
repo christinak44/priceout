@@ -64,6 +64,15 @@ async def create_tables() -> None:
                     await conn.execute(text(statement))
                 except Exception:
                     pass  # column already exists
+        elif DATABASE_URL.startswith("postgresql"):
+            # Lock Supabase's auto-exposed Data API (PostgREST) on this table:
+            # RLS enabled with NO policies = deny-all for the anon/authenticated
+            # roles, closing direct read/write via the public anon key. Our app
+            # connects as the table owner, which bypasses RLS — so app access is
+            # unaffected. Idempotent (enabling already-enabled RLS is a no-op).
+            await conn.execute(
+                text("ALTER TABLE price_reports ENABLE ROW LEVEL SECURITY")
+            )
 
 
 async def get_session() -> AsyncSession:  # type: ignore[return]
