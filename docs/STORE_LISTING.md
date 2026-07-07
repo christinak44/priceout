@@ -42,12 +42,24 @@ Beta note: This is an early access build. Thanks for helping build the dataset.
 https://priceprism.vercel.app/privacy
 
 ## Permission justifications (Web Store review asks for these)
-- activeTab / scripting: read the visible price on the product page you're viewing,
-  only to pre-fill a report you choose to submit.
-- storage: remember your pending report and your API/settings between popup opens.
-- host_permissions (retailer pages via <all_urls>): detect the displayed price on
-  product pages so it can be pre-filled. No page data is transmitted until you
-  explicitly click submit; no credentials/cookies are read.
+- activeTab: read the price on the product page you're actively viewing (after you
+  click the icon), only to pre-fill a report you choose to submit.
+- storage: remember your pending report and settings between popup opens.
+- Content scripts (amazon.com, target.com, walmart.com only): detect the displayed
+  price on product pages so it can be pre-filled. Nothing is transmitted until you
+  explicitly click submit; no cookies/credentials are read.
+- host_permissions (priceprism-api.onrender.com): send your confirmed report to the
+  Priceprism API.
+
+## Data usage disclosure (Privacy practices tab)
+- Data collected: **Website content** — the product URL + price you choose to report
+  (URL is sanitized; tracking params stripped). Optional coarse region + login/loyalty
+  checkboxes you fill in yourself.
+- NOT collected: PII, name/email, authentication info, financial/health data, personal
+  communications, location, or general web browsing history.
+- Certify: not sold to third parties; used only for the single purpose (aggregate price
+  transparency); not used for creditworthiness/lending.
+- Privacy policy URL: https://priceprism.vercel.app/privacy
 
 ## Assets needed for the listing (create in dashboard)
 - Store icon: 128×128 — use extension/icons/icon128.png
