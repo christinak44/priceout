@@ -15,8 +15,7 @@
   ],
   "host_permissions": [
     "http://localhost:8080/*",
-    "https://api.priceout.app/*",
-    "https://priceprism-api.onrender.com/*"
+    "https://api.priceout.app/*"
   ],
   "background": {
     "service_worker": "background.js"

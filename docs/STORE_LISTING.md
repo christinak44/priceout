@@ -39,7 +39,7 @@ an independent transparency project. No affiliate links, no sponsored results.
 Beta note: This is an early access build. Thanks for helping build the dataset.
 
 ## Privacy policy URL
-https://priceprism.vercel.app/privacy
+https://priceout.app/privacy
 
 ## Permission justifications (Web Store review asks for these)
 - activeTab: read the price on the product page you're actively viewing (after you
@@ -48,7 +48,7 @@ https://priceprism.vercel.app/privacy
 - Content scripts (amazon.com, target.com, walmart.com only): detect the displayed
   price on product pages so it can be pre-filled. Nothing is transmitted until you
   explicitly click submit; no cookies/credentials are read.
-- host_permissions (priceprism-api.onrender.com): send your confirmed report to the
+- host_permissions (api.priceout.app): send your confirmed report to the
   PriceOut API.
 
 ## Data usage disclosure (Privacy practices tab)
@@ -59,12 +59,12 @@ https://priceprism.vercel.app/privacy
   communications, location, or general web browsing history.
 - Certify: not sold to third parties; used only for the single purpose (aggregate price
   transparency); not used for creditworthiness/lending.
-- Privacy policy URL: https://priceprism.vercel.app/privacy
+- Privacy policy URL: https://priceout.app/privacy
 
 ## Assets needed for the listing (create in dashboard)
 - Store icon: 128×128 — use extension/icons/icon128.png
 - Screenshots (1280×800 or 640×400), suggested:
   1. The popup on a product page (detected price + Report button)
-  2. The transparency dashboard (https://priceprism.vercel.app/dashboard)
+  2. The transparency dashboard (https://priceout.app/dashboard)
   3. A consumer alert card (price above/below crowd average)
 - Small promo tile (440×280): the PriceOut logo on the indigo tile
