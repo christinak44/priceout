@@ -5,7 +5,7 @@ These are genuine (dev/demo) observations from the prototype phase — Track B's
 schema matches 1:1; Track A's is column-mapped (A has no product_name, so we
 synthesize a readable one). Not fabricated data.
 
-Targets whatever ``PRICEPRISM_DATABASE_URL`` points at (SQLite by default, or
+Targets whatever ``PRICEOUT_DATABASE_URL`` points at (SQLite by default, or
 Postgres when the repo-root ``.env`` is present) — so the same command seeds
 local SQLite or your Supabase Postgres.
 
@@ -30,7 +30,7 @@ from sqlalchemy import delete, func, select
 
 ROOT = Path(__file__).resolve().parent.parent
 # Load .env BEFORE importing the app DB module (it reads the URL at import time).
-# override=False → an explicit PRICEPRISM_DATABASE_URL in the shell still wins.
+# override=False → an explicit PRICEOUT_DATABASE_URL in the shell still wins.
 load_dotenv(ROOT / ".env", override=False)
 sys.path.insert(0, str(ROOT / "backend"))
 

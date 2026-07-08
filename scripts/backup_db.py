@@ -9,7 +9,7 @@ Restore:
     python scripts/backup_db.py --restore backups/<file>.json [--force]
     (without --force it refuses if the table already has rows)
 
-Targets whatever PRICEPRISM_DATABASE_URL points at (Postgres via repo-root .env,
+Targets whatever PRICEOUT_DATABASE_URL points at (Postgres via repo-root .env,
 or a GitHub Action secret). The data is aggregate/no-PII, so snapshots are safe
 to keep in the (private) repo.
 """

@@ -6,7 +6,7 @@ Swagger (`/docs`). Any host that runs a container works. Below: Fly.io, Render,
 Railway. Pick one — you only need an account there, no other paid feeds.
 
 > **DB note:** the default is SQLite. In a container that's ephemeral, so mount a
-> persistent volume and point `PRICEPRISM_DATABASE_URL` at it (configs below).
+> persistent volume and point `PRICEOUT_DATABASE_URL` at it (configs below).
 > SQLite is fine for a small beta; move to Postgres when [issue #3] lands.
 
 ## Environment variables
@@ -14,7 +14,7 @@ Railway. Pick one — you only need an account there, no other paid feeds.
 | Var | Purpose | Example |
 |---|---|---|
 | `PORT` | Port to bind (most hosts inject this) | `8080` |
-| `PRICEPRISM_DATABASE_URL` | DB URL — set to a persistent path | `sqlite+aiosqlite:////data/priceout.db` |
+| `PRICEOUT_DATABASE_URL` | DB URL — set to a persistent path | `sqlite+aiosqlite:////data/priceout.db` |
 | `USE_MOCK_DATA` | Keep `true` (baseline stays dormant) | `true` |
 
 ## Option A — Fly.io (config included: `fly.toml`)
@@ -34,7 +34,7 @@ A Blueprint is committed (`render.yaml`), so this is one flow:
 1. Push the repo to GitHub (done).
 2. Render → **New → Blueprint** → connect `christinak44/priceout`.
 3. Render reads `render.yaml`: a Docker web service, health check on `/health`,
-   a 1 GB disk mounted at `/data`, and `PRICEPRISM_DATABASE_URL` pointing there.
+   a 1 GB disk mounted at `/data`, and `PRICEOUT_DATABASE_URL` pointing there.
 4. Approve → deploy. Your API is at `https://priceout.onrender.com` (or your
    custom domain later).
 
@@ -46,7 +46,7 @@ data-collecting beta. Seed prototype data after first deploy with
 ## Option C — Railway (no CLI)
 
 New Project → Deploy from GitHub repo → it builds the `Dockerfile`. Add a
-**Volume** mounted at `/data`, set the same `PRICEPRISM_DATABASE_URL`, deploy.
+**Volume** mounted at `/data`, set the same `PRICEOUT_DATABASE_URL`, deploy.
 Railway injects `PORT` automatically.
 
 ## Smoke test after deploy

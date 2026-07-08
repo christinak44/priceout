@@ -4,7 +4,7 @@ name: nightly-db-backup
 # case data is erased (Supabase free tier has no automated backups). Also keeps
 # the free-tier project from pausing on inactivity.
 #
-# Setup: add repo secret PRICEPRISM_DATABASE_URL (the Supabase Session-pooler
+# Setup: add repo secret PRICEOUT_DATABASE_URL (the Supabase Session-pooler
 # postgresql+asyncpg:// URL) under Settings → Secrets and variables → Actions.
 
 on:
@@ -30,7 +30,7 @@ jobs:
 
       - name: Back up price_reports
         env:
-          PRICEPRISM_DATABASE_URL: ${{ secrets.PRICEPRISM_DATABASE_URL }}
+          PRICEOUT_DATABASE_URL: ${{ secrets.PRICEOUT_DATABASE_URL }}
         run: python scripts/backup_db.py
 
       - name: Prune to last 14 dated snapshots
