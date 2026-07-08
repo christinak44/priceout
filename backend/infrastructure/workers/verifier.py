@@ -35,7 +35,7 @@ async def verify_price(report_id: int, clean_url: str, reported_price: float) ->
         return
 
     headers = {
-        "User-Agent": "Priceprism-Verifier/1.0 (price-transparency-bot)",
+        "User-Agent": "PriceOut-Verifier/1.0 (price-transparency-bot)",
     }
 
     status_code: int | None = None

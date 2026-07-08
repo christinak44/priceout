@@ -1,5 +1,5 @@
 """
-Seed the Priceprism DB with real crowd reports from the two prototype repos.
+Seed the PriceOut DB with real crowd reports from the two prototype repos.
 
 These are genuine (dev/demo) observations from the prototype phase — Track B's
 schema matches 1:1; Track A's is column-mapped (A has no product_name, so we

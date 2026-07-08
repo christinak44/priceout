@@ -3,7 +3,7 @@ import { DashboardView } from "./DashboardView";
 import styles from "./dashboard.module.css";
 
 export const metadata = {
-  title: "Priceprism — Price Transparency Report",
+  title: "PriceOut — Price Transparency Report",
 };
 
 export default function DashboardPage() {

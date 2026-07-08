@@ -3,10 +3,10 @@
 Paste these into the Web Store developer dashboard when uploading `extension/`.
 
 ## Item name
-Priceprism — Price Transparency
+PriceOut — Price Transparency
 
 ## Short description (max 132 chars)
-See the price behind your price. Report what you see; Priceprism compares the crowd to surface likely personalized pricing.
+See the price behind your price. Report what you see; PriceOut compares the crowd to surface likely personalized pricing.
 
 ## Category
 Shopping
@@ -15,13 +15,13 @@ Shopping
 English (United States)
 
 ## Detailed description
-Priceprism is a crowd-powered price-transparency tool. Retailers increasingly set
+PriceOut is a crowd-powered price-transparency tool. Retailers increasingly set
 prices around who they think you are — your location, device, and history.
-Priceprism lets you report the price you actually see, then compares reports across
+PriceOut lets you report the price you actually see, then compares reports across
 the crowd to surface likely personalized / surveillance pricing.
 
 How it works:
-• Open a product page. Priceprism detects the price and pre-fills it.
+• Open a product page. PriceOut detects the price and pre-fills it.
 • Nothing is sent until YOU click "Report Current Page." You're always in control.
 • Your report is compared against what other shoppers saw for the same product.
 
@@ -49,7 +49,7 @@ https://priceprism.vercel.app/privacy
   price on product pages so it can be pre-filled. Nothing is transmitted until you
   explicitly click submit; no cookies/credentials are read.
 - host_permissions (priceprism-api.onrender.com): send your confirmed report to the
-  Priceprism API.
+  PriceOut API.
 
 ## Data usage disclosure (Privacy practices tab)
 - Data collected: **Website content** — the product URL + price you choose to report
@@ -67,4 +67,4 @@ https://priceprism.vercel.app/privacy
   1. The popup on a product page (detected price + Report button)
   2. The transparency dashboard (https://priceprism.vercel.app/dashboard)
   3. A consumer alert card (price above/below crowd average)
-- Small promo tile (440×280): the Priceprism logo on the indigo tile
+- Small promo tile (440×280): the PriceOut logo on the indigo tile

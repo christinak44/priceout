@@ -11,10 +11,10 @@ export function Nav({ variant, active }: { variant: Variant; active: Active }) {
     <nav className={`${styles.nav} ${variantClass}`}>
       <Link href="/" className={styles.brand}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/priceprism-logo.png" width={28} height={28} alt="" />
+        <img src="/priceout-logo.png" width={28} height={28} alt="" />
         <span>
           <span className={styles.brandPrice}>Price</span>
-          <span className={styles.brandPrism}>prism</span>
+          <span className={styles.brandPrism}>Out</span>
         </span>
       </Link>
       <div className={styles.links}>

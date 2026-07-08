@@ -7,7 +7,7 @@ import os
 # Deploy-configurable: set PRICEPRISM_DATABASE_URL to a persistent path/DSN in
 # production (e.g. a mounted volume, or a Postgres DSN once #3 lands).
 DATABASE_URL = os.environ.get(
-    "PRICEPRISM_DATABASE_URL", "sqlite+aiosqlite:///./priceprism.db"
+    "PRICEPRISM_DATABASE_URL", "sqlite+aiosqlite:///./priceout.db"
 )
 
 engine = create_async_engine(DATABASE_URL, echo=False)

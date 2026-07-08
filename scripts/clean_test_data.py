@@ -1,5 +1,5 @@
 """
-Remove obvious test / non-product rows from the Priceprism DB.
+Remove obvious test / non-product rows from the PriceOut DB.
 
 Targets the configured DB via PRICEPRISM_DATABASE_URL (Postgres when the repo-root
 .env is loaded). DRY-RUN by default — pass --apply to actually delete.

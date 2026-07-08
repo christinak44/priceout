@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Priceprism Reporter",
+  "name": "PriceOut Reporter",
   "version": "0.1.0",
   "description": "Crowdsourced price transparency — report what you see, help expose surveillance pricing.",
   "icons": {
@@ -33,7 +33,7 @@
   ],
   "action": {
     "default_popup": "popup.html",
-    "default_title": "Priceprism Reporter",
+    "default_title": "PriceOut Reporter",
     "default_icon": {
       "16": "icons/icon16.png",
       "32": "icons/icon32.png",

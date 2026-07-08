@@ -1,5 +1,5 @@
 // Base URL of the FastAPI backend. In production set NEXT_PUBLIC_API_BASE_URL to
-// the deployed API origin (e.g. https://priceprism.onrender.com).
+// the deployed API origin (e.g. https://priceout.onrender.com).
 export const API_BASE =
   process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8080";
 

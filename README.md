@@ -1,12 +1,12 @@
 <p align="center">
-  <img src="docs/brand/priceprism-logo.png" alt="Priceprism" width="200" />
+  <img src="docs/brand/priceout-logo.png" alt="PriceOut" width="200" />
 </p>
 
-# Priceprism
+# PriceOut
 
 **See the price behind your price.**
 
-Priceprism is a crowd-powered price-transparency tool. Consumers voluntarily
+PriceOut is a crowd-powered price-transparency tool. Consumers voluntarily
 report the price they see; the system compares reports across the crowd to
 surface likely **personalized / surveillance pricing**. The product is published
 as **aggregate findings** (B2B, advocacy, research, media) — never as user-level
@@ -30,7 +30,7 @@ decision.
 ## Layout
 
 ```
-priceprism/
+priceout/
   backend/         # FastAPI + async SQLAlchemy — domain / infrastructure / presentation
     domain/          # stdlib-only: sanitizer (canonical), noise_floor (temporal signal)
     infrastructure/  # async DB, repository, rate limiter, BaselineService, verifier worker

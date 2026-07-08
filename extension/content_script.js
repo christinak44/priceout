@@ -1,5 +1,5 @@
 /**
- * content_script.js — Priceprism Reporter
+ * content_script.js — PriceOut Reporter
  *
  * Handles both hard page loads and SPA client-side navigations (Target,
  * Walmart, etc. use React Router — no real page reload on product nav).
@@ -288,8 +288,8 @@ function reportPrice(price, originalPrice) {
 }
 
 // Track by URL so SPA navigations re-trigger detection.
-if (!window.__priceprismReportedUrls) {
-  window.__priceprismReportedUrls = new Set();
+if (!window.__priceoutReportedUrls) {
+  window.__priceoutReportedUrls = new Set();
 }
 
 let activeObserver = null;
@@ -303,8 +303,8 @@ function runDetection() {
     return;
   }
 
-  if (window.__priceprismReportedUrls.has(url)) return;
-  window.__priceprismReportedUrls.add(url);
+  if (window.__priceoutReportedUrls.has(url)) return;
+  window.__priceoutReportedUrls.add(url);
 
   // Cancel any previous observer still waiting on the old page.
   if (activeObserver) { activeObserver.disconnect(); activeObserver = null; }

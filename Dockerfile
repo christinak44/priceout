@@ -5,7 +5,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PYTHONPATH=/app/backend
 
-# Install dependencies + the priceprism package (layers under backend/).
+# Install dependencies + the priceout package (layers under backend/).
 COPY pyproject.toml ./
 COPY backend ./backend
 RUN pip install --no-cache-dir .

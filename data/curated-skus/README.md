@@ -1,6 +1,6 @@
 # Curated SKU seed protocol
 
-Priceprism grows category wedges through a small, hand-picked SKU set rather than broad catalog scraping. Each wedge file lists starter products used to validate price-report ingestion and crowd aggregation before expanding coverage.
+PriceOut grows category wedges through a small, hand-picked SKU set rather than broad catalog scraping. Each wedge file lists starter products used to validate price-report ingestion and crowd aggregation before expanding coverage.
 
 ## Data model: crowd-sourced reference
 

@@ -1,4 +1,4 @@
-# Render Blueprint — Priceprism FastAPI backend.
+# Render Blueprint — PriceOut FastAPI backend.
 # In Render: New + → Blueprint → connect the GitHub repo → it reads this file.
 #
 # Data lives in Supabase Postgres (not on a Render disk), so no persistent volume
@@ -7,7 +7,7 @@
 # (it contains the DB password, so it must NOT be committed here).
 services:
   - type: web
-    name: priceprism-api
+    name: priceout-api
     runtime: docker
     plan: free
     dockerfilePath: ./Dockerfile

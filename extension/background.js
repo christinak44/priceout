@@ -1,5 +1,5 @@
 /**
- * background.js — Priceprism service worker
+ * background.js — PriceOut service worker
  *
  * Detection (PRICE_DETECTED) pre-fills the pending report in storage.
  * The user explicitly confirms by clicking the button in the popup,
@@ -106,7 +106,7 @@ chrome.runtime.onMessage.addListener((message, _sender, _sendResponse) => {
           })
           .catch((err) => {
             chrome.storage.local.set({ reportStatus: { state: "error", ts: Date.now() } });
-            console.warn("[Priceprism] Report failed:", err.message);
+            console.warn("[PriceOut] Report failed:", err.message);
           });
       });
     });

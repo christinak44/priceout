@@ -132,14 +132,14 @@ export function DashboardView() {
       <header className={styles.header}>
         <h1 className={styles.title}>
           <span className={styles.titlePrice}>Price</span>
-          <span className={styles.titlePrism}>prism</span>
+          <span className={styles.titlePrism}>Out</span>
         </h1>
         <p className={styles.tagline}>
           Real prices, reported by real people. No affiliate links. No sponsored results.
         </p>
         <p className={styles.sub}>
           An independent price transparency project. Data is crowdsourced from volunteer
-          users via the Priceprism browser extension. No data is inferred, scraped, or
+          users via the PriceOut browser extension. No data is inferred, scraped, or
           purchased from third parties.
         </p>
       </header>
@@ -268,7 +268,7 @@ export function DashboardView() {
       </section>
 
       <footer className={styles.footer}>
-        Priceprism is an independent project. We earn no affiliate commissions. Data is provided
+        PriceOut is an independent project. We earn no affiliate commissions. Data is provided
         for transparency and research purposes.
       </footer>
     </>

@@ -1,4 +1,4 @@
-# Deploying the Priceprism backend
+# Deploying the PriceOut backend
 
 The backend is a single container (`Dockerfile`) serving the API, the landing
 page (`/`), the dashboard (`/dashboard/`), the privacy policy (`/privacy`), and
@@ -14,7 +14,7 @@ Railway. Pick one — you only need an account there, no other paid feeds.
 | Var | Purpose | Example |
 |---|---|---|
 | `PORT` | Port to bind (most hosts inject this) | `8080` |
-| `PRICEPRISM_DATABASE_URL` | DB URL — set to a persistent path | `sqlite+aiosqlite:////data/priceprism.db` |
+| `PRICEPRISM_DATABASE_URL` | DB URL — set to a persistent path | `sqlite+aiosqlite:////data/priceout.db` |
 | `USE_MOCK_DATA` | Keep `true` (baseline stays dormant) | `true` |
 
 ## Option A — Fly.io (config included: `fly.toml`)
@@ -22,7 +22,7 @@ Railway. Pick one — you only need an account there, no other paid feeds.
 ```bash
 brew install flyctl && fly auth login
 fly launch --no-deploy            # or `fly apps create <name>` and edit app= in fly.toml
-fly volumes create priceprism_data --size 1 --region iad
+fly volumes create priceout_data --size 1 --region iad
 fly deploy
 fly open                          # prints https://<app>.fly.dev
 ```
@@ -32,10 +32,10 @@ fly open                          # prints https://<app>.fly.dev
 A Blueprint is committed (`render.yaml`), so this is one flow:
 
 1. Push the repo to GitHub (done).
-2. Render → **New → Blueprint** → connect `christinak44/priceprism`.
+2. Render → **New → Blueprint** → connect `christinak44/priceout`.
 3. Render reads `render.yaml`: a Docker web service, health check on `/health`,
    a 1 GB disk mounted at `/data`, and `PRICEPRISM_DATABASE_URL` pointing there.
-4. Approve → deploy. Your API is at `https://priceprism.onrender.com` (or your
+4. Approve → deploy. Your API is at `https://priceout.onrender.com` (or your
    custom domain later).
 
 **Cost:** the disk needs a paid **Starter** instance (~$7/mo). The free tier is
@@ -65,4 +65,4 @@ curl -s -o /dev/null -w "%{http_code}\n" https://<your-host>/     # 200 (landing
    `extension/background.js` before zipping for the store.)
 3. Continue with the private-beta steps in [`LAUNCH.md`](LAUNCH.md).
 
-[issue #3]: https://github.com/christinak44/priceprism/issues/3
+[issue #3]: https://github.com/christinak44/priceout/issues/3

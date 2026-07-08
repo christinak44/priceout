@@ -26,12 +26,12 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 
 
 _DESCRIPTION = """
-## Priceprism Data API
+## PriceOut Data API
 
 Crowdsourced price transparency data for researchers, regulators, and journalists.
 
 ### What this data is
-Price observations submitted voluntarily by real users via the Priceprism browser extension.
+Price observations submitted voluntarily by real users via the PriceOut browser extension.
 Each report captures the price a specific user saw for a specific product URL at a specific moment in time.
 No inferred data. No scraped data. No affiliate relationships.
 
@@ -62,11 +62,11 @@ Below that threshold, spread figures should be treated as indicative, not conclu
 """
 
 app = FastAPI(
-    title="Priceprism API",
+    title="PriceOut API",
     description=_DESCRIPTION,
     version="0.1.0",
-    contact={"name": "Priceprism", "email": "hello@priceprism.io"},
-    license_info={"name": "Data use subject to Priceprism Terms of Service"},
+    contact={"name": "PriceOut", "email": "hello@priceout.app"},
+    license_info={"name": "Data use subject to PriceOut Terms of Service"},
     lifespan=lifespan,
     docs_url=None,  # replaced by a brand-themed Swagger page below
 )
@@ -74,8 +74,8 @@ app = FastAPI(
 _SWAGGER_HTML = """<!DOCTYPE html>
 <html><head>
   <meta charset="utf-8"/>
-  <title>Priceprism API — Docs</title>
-  <link rel="icon" href="/assets/priceprism-logo.png"/>
+  <title>PriceOut API — Docs</title>
+  <link rel="icon" href="/assets/priceout-logo.png"/>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui.css"/>
   <style>
     body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
@@ -90,7 +90,7 @@ _SWAGGER_HTML = """<!DOCTYPE html>
   </style>
 </head><body>
   <nav class="pp-nav">
-    <a class="brand" href="/"><img src="/assets/priceprism-logo.png" width="24" height="24"/> Priceprism</a>
+    <a class="brand" href="/"><img src="/assets/priceout-logo.png" width="24" height="24"/> PriceOut</a>
     <a href="/">Home</a>
     <a href="/dashboard/">Dashboard</a>
     <a href="/privacy">Privacy</a>
@@ -131,7 +131,7 @@ async def privacy() -> FileResponse:
 
 @app.get("/docs", include_in_schema=False)
 async def custom_docs() -> HTMLResponse:
-    """Brand-themed Swagger UI (indigo topbar + Priceprism favicon)."""
+    """Brand-themed Swagger UI (indigo topbar + PriceOut favicon)."""
     return HTMLResponse(_SWAGGER_HTML)
 
 

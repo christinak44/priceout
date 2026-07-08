@@ -10,14 +10,14 @@ export default function Home() {
       <main className={styles.main}>
         <div className={styles.wrap}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className={styles.logo} src="/priceprism-logo.png" alt="Priceprism" />
+          <img className={styles.logo} src="/priceout-logo.png" alt="PriceOut" />
           <h1 className={styles.title}>
-            Price<span className={styles.prism}>prism</span>
+            Price<span className={styles.prism}>Out</span>
           </h1>
           <p className={styles.tagline}>See the price behind your price.</p>
           <p className={styles.sub}>
             Retailers increasingly set prices around who they think you are.
-            Priceprism compares what real shoppers report across the crowd to
+            PriceOut compares what real shoppers report across the crowd to
             surface likely <strong>personalized / surveillance pricing</strong> —
             published as aggregate findings, never user-level data.
           </p>

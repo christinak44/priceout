@@ -2,7 +2,7 @@ import { Nav } from "@/components/Nav";
 import styles from "./privacy.module.css";
 
 export const metadata = {
-  title: "Priceprism — Privacy Policy",
+  title: "PriceOut — Privacy Policy",
 };
 
 export default function PrivacyPage() {
@@ -10,11 +10,11 @@ export default function PrivacyPage() {
     <div className={styles.page}>
       <Nav variant="light" active="privacy" />
       <main className={styles.main}>
-        <h1 className={styles.h1}>Priceprism Privacy Policy</h1>
+        <h1 className={styles.h1}>PriceOut Privacy Policy</h1>
         <p className={styles.updated}>Last updated: July 2026</p>
 
         <p>
-          Priceprism is a crowd-powered price-transparency tool. This policy describes exactly
+          PriceOut is a crowd-powered price-transparency tool. This policy describes exactly
           what the browser extension and backend collect — and, just as importantly, what they
           never collect.
         </p>
@@ -71,7 +71,7 @@ export default function PrivacyPage() {
         <h2 className={styles.h2}>Retention &amp; contact</h2>
         <p>
           Aggregate reports are retained to build the price-transparency dataset. Questions or
-          deletion requests: <a href="mailto:hello@priceprism.io">hello@priceprism.io</a>.
+          deletion requests: <a href="mailto:hello@priceout.app">hello@priceout.app</a>.
         </p>
       </main>
     </div>
