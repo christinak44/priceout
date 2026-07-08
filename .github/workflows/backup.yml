@@ -19,11 +19,18 @@ jobs:
   backup:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
+
+      - name: Verify DB secret is set
+        run: |
+          if [ -z "${{ secrets.PRICEOUT_DATABASE_URL }}" ]; then
+            echo "::error::PRICEOUT_DATABASE_URL secret is not set — add it under Settings → Secrets and variables → Actions."
+            exit 1
+          fi
 
       - name: Install dependencies
         run: pip install "sqlalchemy[asyncio]>=2.0" asyncpg python-dotenv
