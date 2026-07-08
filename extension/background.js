@@ -13,8 +13,8 @@
  * rebuild. Falls back to localhost for local dev.
  */
 
-// Production API (Render). Local devs can override via the Options page.
-const DEFAULT_API_BASE = "https://priceprism-api.onrender.com";
+// Production API (custom domain). Local devs can override via the Options page.
+const DEFAULT_API_BASE = "https://api.priceout.app";
 
 function getApiBase() {
   return new Promise((resolve) => {
