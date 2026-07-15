@@ -25,7 +25,7 @@ export function Nav({ variant, active }: { variant: Variant; active: Active }) {
         >
           Dashboard
         </Link>
-        <a href={`${API_BASE}/docs`}>API</a>
+        <a href={`${API_BASE}/docs`} target="_blank" rel="noopener noreferrer">API</a>
         <Link
           href="/privacy"
           className={active === "privacy" ? styles.active : undefined}

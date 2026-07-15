@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Nav } from "@/components/Nav";
+import { Footer } from "@/components/Footer";
 import { API_BASE } from "@/lib/api";
 import styles from "./page.module.css";
 
@@ -25,7 +26,12 @@ export default function Home() {
             <Link className={`${styles.btn} ${styles.primary}`} href="/dashboard">
               View the transparency dashboard
             </Link>
-            <a className={`${styles.btn} ${styles.ghost}`} href={`${API_BASE}/docs`}>
+            <a
+              className={`${styles.btn} ${styles.ghost}`}
+              href={`${API_BASE}/docs`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
               Explore the data API
             </a>
           </div>
@@ -35,6 +41,7 @@ export default function Home() {
           </p>
         </div>
       </main>
+      <Footer variant="light" />
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { Nav } from "@/components/Nav";
+import { Footer } from "@/components/Footer";
 import styles from "./privacy.module.css";
 
 export const metadata = {
@@ -74,6 +75,7 @@ export default function PrivacyPage() {
           deletion requests: <a href="mailto:hello@priceout.app">hello@priceout.app</a>.
         </p>
       </main>
+      <Footer variant="light" />
     </div>
   );
 }
