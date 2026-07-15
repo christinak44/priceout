@@ -5,15 +5,16 @@ from typing import AsyncIterator
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from infrastructure.database import create_tables
 from presentation.routes.report_price import router as price_router
 
-# Repo root (main.py lives in backend/); resolve web assets regardless of CWD.
+# Repo root (main.py lives in backend/); resolve brand assets regardless of CWD.
+# The user-facing site (landing/dashboard/privacy) is the Next.js app on
+# priceout.app; this backend only serves the API, /docs, and brand assets.
 _ROOT = Path(__file__).resolve().parent.parent
-_VISUALIZATION = _ROOT / "visualization"
 _BRAND = _ROOT / "docs" / "brand"
 
 logging.basicConfig(level=logging.INFO)
@@ -90,10 +91,10 @@ _SWAGGER_HTML = """<!DOCTYPE html>
   </style>
 </head><body>
   <nav class="pp-nav">
-    <a class="brand" href="/"><img src="/assets/priceout-logo.png" width="24" height="24"/> PriceOut</a>
-    <a href="/">Home</a>
-    <a href="/dashboard/">Dashboard</a>
-    <a href="/privacy">Privacy</a>
+    <a class="brand" href="https://priceout.app"><img src="/assets/priceout-logo.png" width="24" height="24"/> PriceOut</a>
+    <a href="https://priceout.app">Home</a>
+    <a href="https://priceout.app/dashboard">Dashboard</a>
+    <a href="https://priceout.app/privacy">Privacy</a>
   </nav>
   <div id="swagger-ui"></div>
   <script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui-bundle.js"></script>
@@ -118,15 +119,9 @@ async def health() -> dict[str, str]:
 
 
 @app.get("/", include_in_schema=False)
-async def landing() -> FileResponse:
-    """Marketing landing — links to the dashboard and the API docs."""
-    return FileResponse(_VISUALIZATION / "landing.html")
-
-
-@app.get("/privacy", include_in_schema=False)
-async def privacy() -> FileResponse:
-    """Privacy policy — required for the Chrome Web Store listing."""
-    return FileResponse(_VISUALIZATION / "privacy.html")
+async def root() -> RedirectResponse:
+    """The site lives on the Next.js app; send browsers there."""
+    return RedirectResponse("https://priceout.app")
 
 
 @app.get("/docs", include_in_schema=False)
@@ -135,6 +130,5 @@ async def custom_docs() -> HTMLResponse:
     return HTMLResponse(_SWAGGER_HTML)
 
 
-# Serve the B2B dashboard and brand assets from the same origin as the API.
+# Brand assets (used by the /docs Swagger page's favicon + logo).
 app.mount("/assets", StaticFiles(directory=_BRAND), name="assets")
-app.mount("/dashboard", StaticFiles(directory=_VISUALIZATION, html=True), name="dashboard")

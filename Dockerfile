@@ -10,8 +10,7 @@ COPY pyproject.toml ./
 COPY backend ./backend
 RUN pip install --no-cache-dir .
 
-# Runtime assets served by the app (landing, dashboard, privacy, brand).
-COPY visualization ./visualization
+# Brand assets served at /assets (used by the /docs Swagger page).
 COPY docs/brand ./docs/brand
 
 EXPOSE 8080
