@@ -21,3 +21,6 @@ venv/
 
 # OS cruft
 .DS_Store
+
+# Internal project log (not for the repo)
+docs/PROJECT_LOG.md
