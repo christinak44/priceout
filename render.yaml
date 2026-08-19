@@ -13,6 +13,11 @@ services:
     dockerfilePath: ./Dockerfile
     healthCheckPath: /health
     autoDeploy: true
+    # Skip redeploys for commits that only touch backups/ (the nightly DB-snapshot
+    # Action) — those change no backend code, so rebuilding is pure waste.
+    buildFilters:
+      ignoredPaths:
+        - backups/**
     envVars:
       - key: USE_MOCK_DATA
         value: "true"
