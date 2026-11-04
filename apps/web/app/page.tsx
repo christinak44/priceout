@@ -26,6 +26,9 @@ export default function Home() {
             <Link className={`${styles.btn} ${styles.primary}`} href="/dashboard">
               View the transparency dashboard
             </Link>
+            <Link className={`${styles.btn} ${styles.ghost}`} href="/help">
+              Help keep retailers honest
+            </Link>
             <a
               className={`${styles.btn} ${styles.ghost}`}
               href={`${API_BASE}/docs`}
