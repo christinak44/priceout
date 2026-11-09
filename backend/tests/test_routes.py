@@ -17,7 +17,7 @@ from sqlalchemy.ext.asyncio import async_sessionmaker
 from infrastructure.database import PriceReport
 
 _VALID_PAYLOAD: dict[str, object] = {
-    "url": "https://shop.example.com/item/42",
+    "url": "https://www.amazon.com/item/42",
     "reported_price": 49.99,
     "currency": "USD",
     "product_name": "Test Widget",
@@ -38,7 +38,7 @@ async def test_report_price_returns_200(client: httpx.AsyncClient) -> None:
 
 
 async def test_report_price_strips_utm(client: httpx.AsyncClient) -> None:
-    payload = {**_VALID_PAYLOAD, "url": "https://shop.example.com/item/42?utm_source=google&sku=ABC"}
+    payload = {**_VALID_PAYLOAD, "url": "https://www.amazon.com/item/42?utm_source=google&sku=ABC"}
     response = await client.post("/api/v1/report-price", json=payload)
     assert response.status_code == 200
     clean_url = response.json()["clean_url"]
@@ -48,10 +48,10 @@ async def test_report_price_strips_utm(client: httpx.AsyncClient) -> None:
 
 async def test_report_price_canonicalizes_host(client: httpx.AsyncClient) -> None:
     # End-to-end proof the harvested canonicalizer runs in the route: host lowercased.
-    payload = {**_VALID_PAYLOAD, "url": "https://Shop.Example.COM/item/42#frag"}
+    payload = {**_VALID_PAYLOAD, "url": "https://Www.Amazon.COM/item/42#frag"}
     response = await client.post("/api/v1/report-price", json=payload)
     assert response.status_code == 200
-    assert response.json()["clean_url"] == "https://shop.example.com/item/42"
+    assert response.json()["clean_url"] == "https://www.amazon.com/item/42"
 
 
 async def test_report_price_invalid_price(client: httpx.AsyncClient) -> None:
@@ -61,7 +61,15 @@ async def test_report_price_invalid_price(client: httpx.AsyncClient) -> None:
 
 
 async def test_report_price_no_scheme_url(client: httpx.AsyncClient) -> None:
-    payload = {**_VALID_PAYLOAD, "url": "shop.example.com/item/42"}
+    payload = {**_VALID_PAYLOAD, "url": "www.amazon.com/item/42"}
+    response = await client.post("/api/v1/report-price", json=payload)
+    assert response.status_code == 422
+
+
+async def test_report_price_rejects_non_retailer_host(client: httpx.AsyncClient) -> None:
+    # Backend scope check (anti-abuse): only the extension's supported retailers
+    # are accepted, so arbitrary URLs can't be injected via curl.
+    payload = {**_VALID_PAYLOAD, "url": "https://evil.example.com/item/42"}
     response = await client.post("/api/v1/report-price", json=payload)
     assert response.status_code == 422
 
@@ -114,7 +122,7 @@ async def test_report_price_persists_observation(
     async with session_factory() as session:
         rows = (await session.execute(select(PriceReport))).scalars().all()
     assert len(rows) == 1
-    assert rows[0].clean_url == "https://shop.example.com/item/42"
+    assert rows[0].clean_url == "https://www.amazon.com/item/42"
     assert rows[0].reported_price == pytest.approx(49.99)
 
 
@@ -164,7 +172,7 @@ async def test_get_prices_returns_summary(client: httpx.AsyncClient) -> None:
     summaries = response.json()
     assert len(summaries) == 1
     summary = summaries[0]
-    assert summary["clean_url"] == "https://shop.example.com/item/42"
+    assert summary["clean_url"] == "https://www.amazon.com/item/42"
     assert summary["avg_price"] == pytest.approx(49.99)
     assert summary["report_count"] == 1
 
@@ -180,9 +188,9 @@ async def test_get_prices_spread_increases_with_variance(client: httpx.AsyncClie
 async def test_prices_lookup_roundtrip(client: httpx.AsyncClient) -> None:
     await client.post("/api/v1/report-price", json=_VALID_PAYLOAD)
     response = await client.get(
-        "/api/v1/prices/lookup", params={"url": "https://shop.example.com/item/42"}
+        "/api/v1/prices/lookup", params={"url": "https://www.amazon.com/item/42"}
     )
     assert response.status_code == 200
     body = response.json()
     assert body is not None
-    assert body["clean_url"] == "https://shop.example.com/item/42"
+    assert body["clean_url"] == "https://www.amazon.com/item/42"

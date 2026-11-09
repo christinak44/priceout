@@ -1,8 +1,9 @@
 import logging
 from datetime import UTC, datetime, timedelta
 from typing import Annotated
+from urllib.parse import urlsplit
 
-from fastapi import APIRouter, BackgroundTasks, Body, Depends, HTTPException
+from fastapi import APIRouter, BackgroundTasks, Body, Depends, HTTPException, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from domain.services.noise_floor import NoiseFloorService, PriceObservation
@@ -27,35 +28,52 @@ _PRICE_DELTA_THRESHOLD = 0.15
 _NOISE_FLOOR_LOOKBACK_HOURS = 2
 _CROWD_AVG_LOOKBACK_DAYS = 30
 
+# Writes are accepted only for the retailers the extension supports — a
+# backend-side scope check so arbitrary URLs can't be injected via curl.
+_ALLOWED_HOSTS = frozenset({"www.amazon.com", "www.target.com", "www.walmart.com"})
+
+
+def _client_ip(request: Request) -> str:
+    """Best-effort client IP for per-caller rate limiting.
+
+    Render terminates TLS at a proxy that sets X-Forwarded-For
+    ("client, proxy1, ..."); the left-most entry is the originating client.
+    Used only transiently for rate limiting — never stored or logged.
+    """
+    forwarded = request.headers.get("x-forwarded-for")
+    if forwarded:
+        return forwarded.split(",")[0].strip()
+    return request.client.host if request.client else "unknown"
+
 _EXAMPLES = {
     "normal": {
         "summary": "Normal price — no verifier triggered",
         "description": "Price close to crowd avg. Sanitizer strips utm_* params.",
         "value": {
-            "url": "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html?utm_source=google&utm_medium=cpc",
-            "reported_price": 51.77,
+            "url": "https://www.amazon.com/dp/B08VLCSTPC?utm_source=google&utm_medium=cpc",
+            "reported_price": 24.99,
             "currency": "USD",
-            "product_name": "A Light in the Attic",
+            "product_name": "Pampers Swaddlers Diapers, Size 1",
         },
     },
     "anomalous": {
         "summary": "Anomalous price — verifier fires in background",
-        "description": "Large delta from crowd avg triggers background verification. Watch terminal.",
+        "description": "Large delta from crowd avg triggers background verification.",
         "value": {
-            "url": "https://books.toscrape.com/catalogue/a-light-in-the-attic_1000/index.html?utm_source=email&session_id=abc123",
+            "url": "https://www.amazon.com/dp/B08VLCSTPC?utm_source=email&session_id=abc123",
             "reported_price": 999.00,
             "currency": "USD",
-            "product_name": "A Light in the Attic",
+            "product_name": "Pampers Swaddlers Diapers, Size 1",
         },
     },
     "tracking_heavy": {
         "summary": "Tracking-heavy URL — inspect clean_url in response",
         "description": "All tracking params stripped. Only business params survive.",
         "value": {
-            "url": "https://shop.example.com/item/42?sku=HDPH-2024&utm_source=email&gclid=abc&session_id=s999&auth_token=tok123&fbclid=xyz",
+            "url": "https://www.walmart.com/ip/HUGGIES-Natural-Care/38236207?utm_source=email&gclid=abc&session_id=s999&auth_token=tok123&fbclid=xyz",
             "reported_price": 45.00,
             "currency": "USD",
-            "product_name": "Test Headphones",
+            "product_name": "Huggies Natural Care Wipes",
         },
     },
     "bad_url": {
@@ -85,17 +103,24 @@ _EXAMPLES = {
 async def report_price(
     payload: Annotated[PriceReportRequest, Body(openapi_examples=_EXAMPLES)],
     background_tasks: BackgroundTasks,
+    request: Request,
     session: AsyncSession = Depends(get_session),
 ) -> PriceReportResponse:
-    client_id = "anonymous"  # no user identity — enforced at this boundary
-
-    if not _rate_limiter.allow(client_id):
+    # Per-caller rate limiting keyed on client IP (transient — not stored).
+    if not _rate_limiter.allow(_client_ip(request)):
         raise HTTPException(status_code=429, detail="Rate limit exceeded")
 
     try:
         clean_url = sanitize_url(payload.url)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    if urlsplit(clean_url).netloc not in _ALLOWED_HOSTS:
+        raise HTTPException(
+            status_code=422,
+            detail="Reports are only accepted for supported retailers "
+            "(amazon.com, target.com, walmart.com).",
+        )
 
     repo = PriceReportRepository(session)
 

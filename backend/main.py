@@ -101,11 +101,18 @@ _SWAGGER_HTML = """<!DOCTYPE html>
   <script>window.ui = SwaggerUIBundle({ url: "/openapi.json", dom_id: "#swagger-ui" });</script>
 </body></html>"""
 
-# Allow requests from browser extensions (chrome-extension://*) and localhost
-# dev tooling. Lock this down to specific origins in production.
+# Writes come only from the PriceOut extension (chrome-extension://) and the
+# site; localhost is for dev. Arbitrary websites are blocked so a page a visitor
+# opens can't drive the write API from their browser. CORS is browser-enforced
+# only — server-side abuse (curl) is handled by the host allowlist + per-IP rate
+# limiting in the route.
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origin_regex=(
+        r"^(chrome-extension://[a-p]{32}"
+        r"|https://(www\.)?priceout\.app"
+        r"|http://localhost(:\d+)?)$"
+    ),
     allow_methods=["POST", "GET"],
     allow_headers=["Content-Type"],
 )
