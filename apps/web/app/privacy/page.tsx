@@ -54,6 +54,11 @@ export default function PrivacyPage() {
           <li>No precise location, no IP-based geolocation, no persistent user ID.</li>
           <li>Nothing is read from the retailer page&rsquo;s DOM to infer who you are.</li>
         </ul>
+        <p>
+          Your IP address is read only momentarily to rate-limit abuse of the API.
+          PriceOut does not store it, write it to application logs, link it to your
+          reports, or use it to locate you.
+        </p>
 
         <h2 className={styles.h2}>How your data is used</h2>
         <p>

@@ -53,7 +53,7 @@ a retailer changing prices over hours is normal; showing different prices to dif
 A report at +20% means that user paid 20% more than the average of all prior reporters.
 
 ### Privacy
-- No user identity, IP address, or session data is collected or stored at any layer.
+- No user identity or session data is stored. Your IP is read only transiently to rate-limit abuse — never stored, logged by the app, or linked to a report.
 - URLs are sanitized on ingestion — all tracking parameters (`utm_*`, `fbclid`, `session_id`, etc.) are stripped before storage.
 - Context fields (`region`, `is_logged_in`, `is_prime_member`) are optional and user-reported — never inferred from DOM or request metadata.
 

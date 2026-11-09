@@ -47,9 +47,11 @@ async def verify_price(report_id: int, clean_url: str, reported_price: float) ->
         cookies=None,
     ) as client:
         try:
-            response = await client.get(clean_url, headers=headers)
-            status_code = response.status_code
-            reachable = response.status_code < 400
+            # Stream the request so we read only the response status/headers and
+            # never download the page body — a reachability check, not scraping.
+            async with client.stream("GET", clean_url, headers=headers) as response:
+                status_code = response.status_code
+                reachable = response.status_code < 400
         except httpx.RequestError as exc:
             logger.warning(
                 "Verifier fetch failed | report_id=%d url=%s error=%s",

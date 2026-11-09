@@ -18,12 +18,13 @@ from __future__ import annotations
 
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
-_STRIP_PARAM_PREFIXES = ("utm_",)
+# utm_* plus Amazon's pd_rd_*/pf_rd_* recommendation/placement trackers.
+_STRIP_PARAM_PREFIXES = ("utm_", "pd_rd_", "pf_rd_")
 
-# Union of Track A's and Track B's tracking/auth key sets.
-# B contributed `_gid` (GA cookie leak) and `lnk` (Target nav hint).
+# Tracking/auth key sets (Track A + B, plus common ad-click and email trackers).
 _STRIP_PARAM_EXACT = frozenset(
     {
+        # auth / session
         "session_id",
         "session",
         "sid",
@@ -32,14 +33,30 @@ _STRIP_PARAM_EXACT = frozenset(
         "auth",
         "access_token",
         "api_key",
+        # referrer / navigation
         "ref",
         "referrer",
+        "lnk",  # Target navigation hint (e.g. lnk=sametab)
+        # ad-click IDs
         "fbclid",
         "gclid",
+        "gclsrc",
+        "dclid",
+        "gbraid",
+        "wbraid",
+        "msclkid",
+        "yclid",
+        "twclid",
+        "ttclid",
+        "igshid",
+        # email / analytics
+        "mc_cid",
         "mc_eid",
+        "mkt_tok",
+        "_hsenc",
+        "_hsmi",
         "_ga",
-        "_gid",  # from B — Google Analytics cookie leaked into URLs
-        "lnk",   # from B — Target navigation hint (e.g. lnk=sametab)
+        "_gid",  # Google Analytics cookie leaked into URLs
     }
 )
 
@@ -68,6 +85,10 @@ def sanitize_url(raw_url: str) -> str:
     path = parsed.path or "/"
     if path != "/" and path.endswith("/"):
         path = path.rstrip("/")
+    # Drop retailer tracking segments embedded in the path (e.g. Amazon's
+    # /dp/<ASIN>/ref=sr_1_1) so the same product collapses to one crowd key.
+    if "/ref=" in path:
+        path = "/".join(seg for seg in path.split("/") if not seg.startswith("ref=")) or "/"
 
     kept_params = [
         (key, value)

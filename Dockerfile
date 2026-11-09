@@ -15,4 +15,5 @@ COPY docs/brand ./docs/brand
 
 EXPOSE 8080
 # Hosts inject $PORT; default 8080 for local `docker run`.
-CMD ["sh", "-c", "cd /app/backend && uvicorn main:app --host 0.0.0.0 --port ${PORT:-8080}"]
+# --no-access-log: don't write client IPs to the request log (privacy posture).
+CMD ["sh", "-c", "cd /app/backend && uvicorn main:app --host 0.0.0.0 --port ${PORT:-8080} --no-access-log"]

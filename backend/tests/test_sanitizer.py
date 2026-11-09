@@ -72,6 +72,22 @@ class TestSanitizeUrl:
         assert "sid=s123" not in result
         assert "item=42" in result
 
+    def test_strips_extended_ad_and_email_trackers(self):
+        raw = (
+            "https://www.amazon.com/dp/B0ABC"
+            "?msclkid=a&mkt_tok=b&igshid=c&_hsenc=d&pd_rd_w=e&pf_rd_p=f&asin=B0ABC"
+        )
+        result = sanitize_url(raw)
+        for junk in ("msclkid", "mkt_tok", "igshid", "_hsenc", "pd_rd_w", "pf_rd_p"):
+            assert junk not in result
+        assert "asin=B0ABC" in result
+
+    def test_strips_amazon_path_ref_segment(self):
+        # Amazon embeds a tracking segment in the path; dropping it collapses the
+        # same product to one crowd key.
+        raw = "https://www.amazon.com/dp/B08VLCSTPC/ref=sr_1_1"
+        assert sanitize_url(raw) == "https://www.amazon.com/dp/B08VLCSTPC"
+
     # --- Preservation of legitimate params ------------------------------
 
     def test_preserves_legitimate_query_params(self):
