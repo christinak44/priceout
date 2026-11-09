@@ -25,7 +25,7 @@ function getApiBase() {
   });
 }
 
-chrome.runtime.onMessage.addListener((message, _sender, _sendResponse) => {
+function handleMessage(message, _sender, _sendResponse) {
   if (message.type === "PRICE_NOT_FOUND") {
     chrome.action.setBadgeText({ text: "" });
     chrome.storage.local.set({
@@ -111,4 +111,15 @@ chrome.runtime.onMessage.addListener((message, _sender, _sendResponse) => {
       });
     });
   }
-});
+}
+
+// Register in the service-worker runtime only. `chrome` is undefined under Jest,
+// so the guard skips registration and the test imports handleMessage directly.
+if (typeof chrome !== "undefined" && chrome.runtime) {
+  chrome.runtime.onMessage.addListener(handleMessage);
+}
+
+// Test-only export — inert in the service worker (`module` is undefined there).
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = { handleMessage, getApiBase };
+}

@@ -24,3 +24,6 @@ venv/
 
 # Internal project log (not for the repo)
 docs/PROJECT_LOG.md
+
+# Node / extension test harness (dev-only)
+node_modules/

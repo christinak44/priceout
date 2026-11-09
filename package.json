@@ -1,0 +1,12 @@
+{
+  "name": "priceout-extension-tests",
+  "private": true,
+  "description": "Dev-only test harness for the PriceOut browser extension. Not shipped to the Chrome Web Store.",
+  "scripts": {
+    "test": "jest"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "jest-environment-jsdom": "^29.7.0"
+  }
+}

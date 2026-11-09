@@ -97,8 +97,7 @@ const NON_PRODUCT_PATTERNS = [
   /walmart\.com\/search(\?|\/|$)/, // Walmart search
 ];
 
-function isNonProductPage() {
-  const url = window.location.href;
+function isNonProductPage(url = window.location.href) {
   return NON_PRODUCT_PATTERNS.some((pattern) => pattern.test(url));
 }
 
@@ -340,22 +339,42 @@ function runDetection() {
   activeObserver.observe(document.body, { childList: true, subtree: true });
 }
 
-// Initial run on page load.
-runDetection();
+// Bootstrap only runs in the extension runtime (content script), where `module`
+// is undefined. Under Jest (CommonJS) it's skipped, so requiring this file for
+// unit tests doesn't kick off real timers or touch the live page.
+if (typeof module === "undefined") {
+  // Initial run on page load.
+  runDetection();
 
-// SPA navigation detection — poll the URL every 800ms.
-// Title/popstate observers are unreliable across React, Next.js, and other
-// SPA frameworks. URL polling is simple, lightweight, and catches everything.
-let lastHref = location.href;
-setInterval(() => {
-  if (location.href !== lastHref) {
+  // SPA navigation detection — poll the URL every 800ms.
+  // Title/popstate observers are unreliable across React, Next.js, and other
+  // SPA frameworks. URL polling is simple, lightweight, and catches everything.
+  let lastHref = location.href;
+  setInterval(() => {
+    if (location.href !== lastHref) {
+      lastHref = location.href;
+      setTimeout(runDetection, 600); // brief delay for new page DOM to settle
+    }
+  }, 800);
+
+  // Also catch browser back/forward immediately.
+  window.addEventListener("popstate", () => {
     lastHref = location.href;
-    setTimeout(runDetection, 600); // brief delay for new page DOM to settle
-  }
-}, 800);
+    setTimeout(runDetection, 600);
+  });
+}
 
-// Also catch browser back/forward immediately.
-window.addEventListener("popstate", () => {
-  lastHref = location.href;
-  setTimeout(runDetection, 600);
-});
+// Test-only export — inert in the browser (`module` is undefined there, so the
+// `typeof` guard short-circuits and this block never runs in the extension).
+if (typeof module !== "undefined" && module.exports) {
+  module.exports = {
+    parsePriceText,
+    extractPrice,
+    isNonProductPage,
+    detectPrice,
+    detectOriginalPrice,
+    extractFromJsonLd,
+    extractReferenceFromJsonLd,
+    readMetaPrice,
+  };
+}
