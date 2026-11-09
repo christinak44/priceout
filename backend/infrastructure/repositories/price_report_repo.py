@@ -1,3 +1,4 @@
+from collections import defaultdict
 from dataclasses import dataclass
 from datetime import UTC, datetime
 
@@ -30,6 +31,21 @@ class CrowdSummary:
         if self.min_price == 0:
             return 0.0
         return round((self.max_price - self.min_price) / self.min_price * 100, 2)
+
+
+_MIN_REPORTS_FOR_TRIM = 5
+
+
+def _trim_outliers(prices: list[float]) -> list[float]:
+    """Drop the lowest/highest ~10% (at least one each) once there are enough
+    reports, so a single forged extreme can't dominate the dispersion signal.
+    Returns the input unchanged below the threshold (low-count rows are flagged
+    indicative in the dashboard)."""
+    n = len(prices)
+    if n < _MIN_REPORTS_FOR_TRIM:
+        return prices
+    k = max(1, n // 10)
+    return prices[k : n - k]
 
 
 class PriceReportRepository:
@@ -101,33 +117,41 @@ class PriceReportRepository:
         return result.scalar()
 
     async def get_crowd_summary(self) -> list[CrowdSummary]:
-        """Aggregate crowd data grouped by URL — foundation of the B2B data API."""
-        # product_name/currency are aggregated (not just selected) so this is
-        # valid under Postgres' strict GROUP BY — SQLite is lenient, Postgres is
-        # not. func.max picks one deterministic value per URL group.
+        """Aggregate crowd data per URL — the foundation of the B2B data API.
+
+        min/avg/max/spread are computed on an OUTLIER-TRIMMED set once a URL has
+        >= 5 reports (the lowest/highest ~10% are dropped), so a single forged
+        extreme report cannot fabricate or mask a spread signal. report_count is
+        the raw total; below the threshold raw values are used (and flagged
+        indicative in the dashboard).
+        """
         result = await self._session.execute(
             select(
                 PriceReport.clean_url,
-                func.max(PriceReport.product_name).label("product_name"),
-                func.count(PriceReport.id).label("report_count"),
-                func.avg(PriceReport.reported_price).label("avg_price"),
-                func.min(PriceReport.reported_price).label("min_price"),
-                func.max(PriceReport.reported_price).label("max_price"),
-                func.max(PriceReport.currency).label("currency"),
-                func.max(PriceReport.created_at).label("last_reported_at"),
-            ).group_by(PriceReport.clean_url)
-            .order_by(func.count(PriceReport.id).desc())
+                PriceReport.product_name,
+                PriceReport.reported_price,
+                PriceReport.currency,
+                PriceReport.created_at,
+            ).order_by(PriceReport.clean_url, PriceReport.created_at)
         )
-        return [
-            CrowdSummary(
-                clean_url=row.clean_url,
-                product_name=row.product_name,
-                report_count=row.report_count,
-                avg_price=round(row.avg_price, 2),
-                min_price=round(row.min_price, 2),
-                max_price=round(row.max_price, 2),
-                currency=row.currency,
-                last_reported_at=row.last_reported_at,
+        groups: dict[str, list] = defaultdict(list)
+        for row in result.all():
+            groups[row.clean_url].append(row)
+
+        summaries: list[CrowdSummary] = []
+        for clean_url, rows in groups.items():
+            retained = _trim_outliers(sorted(r.reported_price for r in rows))
+            summaries.append(
+                CrowdSummary(
+                    clean_url=clean_url,
+                    product_name=rows[-1].product_name,  # most recently reported
+                    report_count=len(rows),
+                    avg_price=round(sum(retained) / len(retained), 2),
+                    min_price=round(min(retained), 2),
+                    max_price=round(max(retained), 2),
+                    currency=rows[-1].currency,
+                    last_reported_at=max(r.created_at for r in rows),
+                )
             )
-            for row in result.all()
-        ]
+        summaries.sort(key=lambda s: s.report_count, reverse=True)
+        return summaries

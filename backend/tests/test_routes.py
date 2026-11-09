@@ -74,6 +74,19 @@ async def test_report_price_rejects_non_retailer_host(client: httpx.AsyncClient)
     assert response.status_code == 422
 
 
+async def test_report_price_rejects_absurd_price(client: httpx.AsyncClient) -> None:
+    # Price ceiling blocks garbage values that could poison the signal at low N.
+    payload = {**_VALID_PAYLOAD, "reported_price": 200_000}
+    response = await client.post("/api/v1/report-price", json=payload)
+    assert response.status_code == 422
+
+
+async def test_report_price_rejects_oversized_name(client: httpx.AsyncClient) -> None:
+    payload = {**_VALID_PAYLOAD, "product_name": "x" * 400}
+    response = await client.post("/api/v1/report-price", json=payload)
+    assert response.status_code == 422
+
+
 async def test_report_price_rejects_out_of_enum_region(client: httpx.AsyncClient) -> None:
     # Constrained Literal enum guarantees non-identifying values — free-form rejected.
     payload = {**_VALID_PAYLOAD, "region": "90210"}
@@ -183,6 +196,18 @@ async def test_get_prices_spread_increases_with_variance(client: httpx.AsyncClie
     response = await client.get("/api/v1/prices")
     assert response.status_code == 200
     assert response.json()[0]["spread_pct"] == pytest.approx(100.0)
+
+
+async def test_crowd_summary_trims_outliers(client: httpx.AsyncClient) -> None:
+    # Four honest reports + one forged extreme. With >= 5 reports the outlier is
+    # trimmed, so a single poison report can't fabricate a spread signal.
+    for price in (100.0, 100.0, 100.0, 100.0, 100_000.0):
+        r = await client.post("/api/v1/report-price", json={**_VALID_PAYLOAD, "reported_price": price})
+        assert r.status_code == 200
+    summary = (await client.get("/api/v1/prices")).json()[0]
+    assert summary["report_count"] == 5  # raw total preserved
+    assert summary["max_price"] == pytest.approx(100.0)  # outlier trimmed
+    assert summary["spread_pct"] == pytest.approx(0.0)
 
 
 async def test_prices_lookup_roundtrip(client: httpx.AsyncClient) -> None:

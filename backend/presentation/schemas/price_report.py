@@ -19,11 +19,11 @@ Region = Literal[
 
 
 class PriceReportRequest(BaseModel):
-    url: str = Field(..., description="Raw product URL — will be sanitized in route")
-    reported_price: float = Field(..., gt=0, description="Current/sale price seen by the user")
-    original_price: float | None = Field(None, gt=0, description="Pre-sale/was price if visible — key for fake discount detection")
+    url: str = Field(..., max_length=2048, description="Raw product URL — will be sanitized in route")
+    reported_price: float = Field(..., gt=0, le=100_000, description="Current/sale price seen by the user")
+    original_price: float | None = Field(None, gt=0, le=100_000, description="Pre-sale/was price if visible — key for fake discount detection")
     currency: str = Field(..., min_length=3, max_length=3, description="ISO 4217 currency code")
-    product_name: str = Field(..., min_length=1)
+    product_name: str = Field(..., min_length=1, max_length=300)
     # Optional coarse context — user-reported in the popup, never inferred from
     # DOM/session/account (§3 guardrails). device_type may be a coarse UA bucket.
     region: Region | None = Field(None, description="Broad US Census region or non-us, user-reported")
