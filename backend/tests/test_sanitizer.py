@@ -88,6 +88,18 @@ class TestSanitizeUrl:
         raw = "https://www.amazon.com/dp/B08VLCSTPC/ref=sr_1_1"
         assert sanitize_url(raw) == "https://www.amazon.com/dp/B08VLCSTPC"
 
+    def test_strips_walmart_nav_and_athena_params(self):
+        # Arriving via search/variant tacks on from=/search, classType, and the
+        # ath* Athena tracker family; all must drop so the product collapses to
+        # one crowd key regardless of how the shopper reached the page.
+        raw = (
+            "https://www.walmart.com/ip/HUGGIES-Natural-Care/38236207"
+            "?classType=VARIANT&athbdg=L1103&athcpid=abc123&from=/search"
+        )
+        assert sanitize_url(raw) == (
+            "https://www.walmart.com/ip/HUGGIES-Natural-Care/38236207"
+        )
+
     # --- Preservation of legitimate params ------------------------------
 
     def test_preserves_legitimate_query_params(self):

@@ -18,8 +18,9 @@ from __future__ import annotations
 
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
-# utm_* plus Amazon's pd_rd_*/pf_rd_* recommendation/placement trackers.
-_STRIP_PARAM_PREFIXES = ("utm_", "pd_rd_", "pf_rd_")
+# utm_* plus Amazon's pd_rd_*/pf_rd_* recommendation/placement trackers, plus
+# Walmart's ath* "Athena" analytics/badge params (athbdg, athcpid, athpgid, ...).
+_STRIP_PARAM_PREFIXES = ("utm_", "pd_rd_", "pf_rd_", "ath")
 
 # Tracking/auth key sets (Track A + B, plus common ad-click and email trackers).
 _STRIP_PARAM_EXACT = frozenset(
@@ -37,6 +38,8 @@ _STRIP_PARAM_EXACT = frozenset(
         "ref",
         "referrer",
         "lnk",  # Target navigation hint (e.g. lnk=sametab)
+        "from",  # Walmart nav source (e.g. from=/search)
+        "classtype",  # Walmart variant-arrival flag (classType=VARIANT)
         # ad-click IDs
         "fbclid",
         "gclid",
