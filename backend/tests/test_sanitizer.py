@@ -88,6 +88,25 @@ class TestSanitizeUrl:
         raw = "https://www.amazon.com/dp/B08VLCSTPC/ref=sr_1_1"
         assert sanitize_url(raw) == "https://www.amazon.com/dp/B08VLCSTPC"
 
+    def test_canonicalizes_amazon_slug_path_to_dp_asin(self):
+        # Title-slug prefix + nav params collapse to the bare /dp/<ASIN> key, so
+        # everyone reporting the same product lands in one crowd row regardless
+        # of how they navigated there.
+        raw = (
+            "https://www.amazon.com/Pampers-Baby-Diapers-Swaddlers-Disposable/dp/B08VLCSTPC"
+            "?lv=shuf&channelId=500&plpRedirect=mhFallback&th=1"
+        )
+        assert sanitize_url(raw) == "https://www.amazon.com/dp/B08VLCSTPC"
+
+    def test_canonicalizes_amazon_gp_product_form(self):
+        raw = "https://www.amazon.com/gp/product/B007NG5UF4?psc=1"
+        assert sanitize_url(raw) == "https://www.amazon.com/dp/B007NG5UF4"
+
+    def test_bare_amazon_dp_unchanged(self):
+        assert sanitize_url("https://www.amazon.com/dp/B089HG2QTT") == (
+            "https://www.amazon.com/dp/B089HG2QTT"
+        )
+
     def test_strips_walmart_nav_and_athena_params(self):
         # Arriving via search/variant tacks on from=/search, classType, and the
         # ath* Athena tracker family; all must drop so the product collapses to

@@ -93,12 +93,37 @@ def sanitize_url(raw_url: str) -> str:
     if "/ref=" in path:
         path = "/".join(seg for seg in path.split("/") if not seg.startswith("ref=")) or "/"
 
-    kept_params = [
-        (key, value)
-        for key, value in parse_qsl(parsed.query, keep_blank_values=True)
-        if not _should_strip_param(key)
-    ]
-    query = urlencode(kept_params, doseq=True)
+    # Canonicalize Amazon product URLs to /dp/<ASIN>. The 10-char ASIN is the
+    # stable product identity; the title-slug prefix (/Pampers-.../dp/<ASIN>),
+    # the /gp/product/<ASIN> form, and Amazon's navigation params (lv, channelId,
+    # plpRedirect, th, ...) all vary by how the shopper arrived and would
+    # otherwise fragment one product across many crowd rows.
+    amazon_asin = None
+    if "amazon." in netloc:
+        segments = [seg for seg in path.split("/") if seg]
+        for i, seg in enumerate(segments):
+            candidate = None
+            if seg == "dp" and i + 1 < len(segments):
+                candidate = segments[i + 1]
+            elif seg == "gp" and i + 2 < len(segments) and segments[i + 1] == "product":
+                candidate = segments[i + 2]
+            if candidate is None:
+                continue
+            if len(candidate) == 10 and candidate.isalnum():
+                amazon_asin = candidate
+                path = f"/dp/{amazon_asin}"
+            break
+
+    if amazon_asin:
+        # The ASIN alone identifies the product — drop all query noise.
+        query = ""
+    else:
+        kept_params = [
+            (key, value)
+            for key, value in parse_qsl(parsed.query, keep_blank_values=True)
+            if not _should_strip_param(key)
+        ]
+        query = urlencode(kept_params, doseq=True)
 
     # Fragment intentionally dropped ("") — canonicalization.
     return urlunsplit((scheme, netloc, path, query, ""))
