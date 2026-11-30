@@ -34,7 +34,37 @@ describe("isUnavailable (out-of-stock guard)", () => {
   });
 
   it("does NOT block a normal in-stock page", () => {
-    expect(isUnavailable(withBuyBox("<div>In stock. Add to cart</div>"))).toBe(false);
+    expect(isUnavailable(withBuyBox("<div>In stock.</div>"))).toBe(false);
+  });
+
+  it("suppresses when Add to cart is present but disabled (primary signal)", () => {
+    document.body.innerHTML =
+      `<div><span class="price">$12.99</span><div>Refill - Out of Stock</div><button disabled>Add to cart</button></div>`;
+    expect(isUnavailable(document.querySelector(".price"))).toBe(true);
+  });
+
+  it("reports when Add to cart is enabled, even with an OOS variant label present", () => {
+    document.body.innerHTML =
+      `<div><span class="price">$12.99</span><div>Refill - Out of Stock</div><button>Add to cart</button></div>`;
+    expect(isUnavailable(document.querySelector(".price"))).toBe(false);
+  });
+
+  it("detects a class-styled disabled button (no attr, 'disabled' in class)", () => {
+    document.body.innerHTML =
+      `<div><span class="price">$12.99</span>` +
+      `<button class="styles_ndsButtonFullWidth__ztP_d Disabled" role="button">` +
+      `<span class="styles_label__Z2F_F">Add to cart</span></button></div>`;
+    expect(isUnavailable(document.querySelector(".price"))).toBe(true);
+  });
+
+  it("reads the buy-box button near the price, not far-off alternative buttons", () => {
+    // Regression: Target OOS pages carry 20+ enabled 'Add to cart' alternatives;
+    // the disabled buy-box button must win because it's nearest the price.
+    document.body.innerHTML =
+      `<div id="col"><div class="buybox"><span class="price">$12.99</span>` +
+      `<button disabled>Add to cart</button></div></div>` +
+      `<div id="alts"><button>Add to cart</button><button>Add to cart</button></div>`;
+    expect(isUnavailable(document.querySelector(".price"))).toBe(true);
   });
 });
 

@@ -320,25 +320,61 @@ const SHIPPING_OK_PHRASES = [
   "ships within",
 ];
 
-// Text of the local buy-box region (largest ancestor still under a cap), not the
-// whole page — so reviews and unrelated "out of stock" badges don't false-trigger.
+// Primary OOS signal: an "Add to cart" control that's present but disabled. Far
+// more reliable than text — sidesteps DOM scoping and the "Out of Stock" variant
+// LABEL that appears on in-stock pages (so it won't false-block a buyable item).
+// The buy-box Add to cart sits near the price; a product page can carry many more
+// (20+ "alternative" cards each with their own enabled button). Search UPWARD from
+// the price and return the closest one, so we read the real buy box's state — not
+// an alternative's — regardless of DOM order or how many buttons exist.
+function findAddToCart(priceEl) {
+  let node = priceEl;
+  for (let depth = 0; depth < 6 && node; depth++) {
+    for (const el of node.querySelectorAll('button, [role="button"], input[type="submit"]')) {
+      const label = (el.textContent || el.value || "").trim().toLowerCase();
+      if (label.includes("add to cart")) return el;
+    }
+    node = node.parentElement;
+  }
+  return null;
+}
+
+function isDisabledControl(el) {
+  return (
+    el.disabled === true ||
+    el.getAttribute("disabled") !== null ||
+    el.getAttribute("aria-disabled") === "true" ||
+    // Target (and other CSS-module sites) style the disabled state with a class
+    // (e.g. "...Cart Disabled" or "styles_disabled__x") rather than an attribute.
+    /disabled/i.test(el.className || "")
+  );
+}
+
+// Text of the buy-box neighborhood — fallback only, for pages with no add-to-cart
+// button at all (e.g. "see buying options" / "notify me"). Largest ancestor under
+// a cap, not the whole page, so reviews don't false-trigger.
 function buyBoxText(priceEl) {
   let node = priceEl;
   let best = "";
   for (let depth = 0; depth < 6 && node; depth++) {
     const text = node.textContent || "";
-    if (text.length <= 1500 && text.length > best.length) best = text;
+    if (text.length <= 3000 && text.length > best.length) best = text;
     node = node.parentElement;
   }
   return best.toLowerCase();
 }
 
 function isUnavailable(priceEl) {
+  // Primary: a present-but-disabled Add to cart means out of stock; enabled means
+  // buyable (regardless of any "out of stock" variant label text on the page).
+  const atc = findAddToCart(priceEl);
+  if (atc) return isDisabledControl(atc);
+
+  // Fallback: no add-to-cart found → lean on text near the price. OOS phrase with
+  // no active shipping path (protects "out of stock at store, ships Dec 4").
   if (!priceEl) return false;
   const text = buyBoxText(priceEl);
   if (!OOS_PHRASES.some((p) => text.includes(p))) return false;
-  // OOS phrase found — only suppress if there's no active shipping/pickup path
-  // (protects buyable-but-locally-OOS items like "out of stock at store, ships Dec 4").
   return !SHIPPING_OK_PHRASES.some((p) => text.includes(p));
 }
 
