@@ -95,15 +95,15 @@ def sanitize_url(raw_url: str) -> str:
 
     # Canonicalize Amazon product URLs to /dp/<ASIN>. The 10-char ASIN is the
     # stable product identity; the title-slug prefix (/Pampers-.../dp/<ASIN>),
-    # the /gp/product/<ASIN> form, and Amazon's navigation params (lv, channelId,
-    # plpRedirect, th, ...) all vary by how the shopper arrived and would
-    # otherwise fragment one product across many crowd rows.
+    # the /gp/product/<ASIN> and /clp/<ASIN> (ad landing) forms, and Amazon's
+    # navigation params (lv, channelId, plpRedirect, th, ...) all vary by how the
+    # shopper arrived and would otherwise fragment one product across crowd rows.
     amazon_asin = None
     if "amazon." in netloc:
         segments = [seg for seg in path.split("/") if seg]
         for i, seg in enumerate(segments):
             candidate = None
-            if seg == "dp" and i + 1 < len(segments):
+            if seg in ("dp", "clp") and i + 1 < len(segments):
                 candidate = segments[i + 1]
             elif seg == "gp" and i + 2 < len(segments) and segments[i + 1] == "product":
                 candidate = segments[i + 2]

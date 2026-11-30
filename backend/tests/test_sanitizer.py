@@ -102,6 +102,21 @@ class TestSanitizeUrl:
         raw = "https://www.amazon.com/gp/product/B007NG5UF4?psc=1"
         assert sanitize_url(raw) == "https://www.amazon.com/dp/B007NG5UF4"
 
+    def test_canonicalizes_amazon_clp_landing_path(self):
+        # /clp/ (sponsored "customer landing page") still carries the ASIN —
+        # collapse it to the same /dp/<ASIN> key so an ad-arrival shopper lands
+        # in the same crowd row (the exact fragmentation a pilot reporter caused).
+        raw = "https://www.amazon.com/clp/B08VLCSTPC?lv=shuf&channelId=500"
+        assert sanitize_url(raw) == "https://www.amazon.com/dp/B08VLCSTPC"
+
+    def test_amazon_clp_non_asin_untouched(self):
+        # /clp/<non-ASIN> (brand/category landing) isn't a product — the 10-char
+        # guard means it's left as-is, only tracking params stripped.
+        raw = "https://www.amazon.com/clp/12345/some-brand?utm_source=x"
+        result = sanitize_url(raw)
+        assert "/clp/12345/some-brand" in result
+        assert "utm_source" not in result
+
     def test_bare_amazon_dp_unchanged(self):
         assert sanitize_url("https://www.amazon.com/dp/B089HG2QTT") == (
             "https://www.amazon.com/dp/B089HG2QTT"
