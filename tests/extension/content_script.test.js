@@ -12,7 +12,31 @@ const {
   extractFromJsonLd,
   parseUnitPrice,
   detectUnitPrice,
+  isUnavailable,
 } = require("../../extension/content_script");
+
+describe("isUnavailable (out-of-stock guard)", () => {
+  const withBuyBox = (inner) => {
+    document.body.innerHTML = `<div id="bb"><span class="price">$5</span>${inner}</div>`;
+    return document.querySelector(".price");
+  };
+
+  it("suppresses a dead listing ('Currently unavailable', no shipping)", () => {
+    expect(isUnavailable(withBuyBox("<div>Currently unavailable.</div>"))).toBe(true);
+  });
+
+  it("suppresses out-of-stock with no active shipping path", () => {
+    expect(isUnavailable(withBuyBox("<div>Out of stock</div><div>Shipping Out of stock</div>"))).toBe(true);
+  });
+
+  it("does NOT block locally-OOS-but-shippable ('out of stock at store' + 'Arrives')", () => {
+    expect(isUnavailable(withBuyBox("<div>Out of stock at Northlake</div><div>Arrives by Fri, Dec 4</div>"))).toBe(false);
+  });
+
+  it("does NOT block a normal in-stock page", () => {
+    expect(isUnavailable(withBuyBox("<div>In stock. Add to cart</div>"))).toBe(false);
+  });
+});
 
 describe("parseUnitPrice", () => {
   it("parses Amazon '$6.65 /100 count'", () => {

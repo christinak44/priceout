@@ -298,6 +298,50 @@ function detectUnitInfo() {
   return found ? detectUnitPrice(found.el) : null;
 }
 
+// Out-of-stock guard. A price PERSISTS on dead listings (a "currently
+// unavailable" item still shows a number, and the extension can even scrape a
+// phantom from a sponsored tile), so price-presence can't tell buyable from dead.
+// Instead: an OOS phrase with NO positive shipping signal = suppress the report.
+// Fail-open — any ambiguity reports, so a brittle phrase list never drops a good
+// report, only (sometimes) lets a phantom through. Phrases need live-page tuning.
+const OOS_PHRASES = [
+  "currently unavailable",
+  "temporarily out of stock",
+  "out of stock",
+  "sold out",
+  "no longer available",
+];
+const SHIPPING_OK_PHRASES = [
+  "arrives",
+  "get it by",
+  "available near you",
+  "delivery by",
+  "ships by",
+  "ships within",
+];
+
+// Text of the local buy-box region (largest ancestor still under a cap), not the
+// whole page — so reviews and unrelated "out of stock" badges don't false-trigger.
+function buyBoxText(priceEl) {
+  let node = priceEl;
+  let best = "";
+  for (let depth = 0; depth < 6 && node; depth++) {
+    const text = node.textContent || "";
+    if (text.length <= 1500 && text.length > best.length) best = text;
+    node = node.parentElement;
+  }
+  return best.toLowerCase();
+}
+
+function isUnavailable(priceEl) {
+  if (!priceEl) return false;
+  const text = buyBoxText(priceEl);
+  if (!OOS_PHRASES.some((p) => text.includes(p))) return false;
+  // OOS phrase found — only suppress if there's no active shipping/pickup path
+  // (protects buyable-but-locally-OOS items like "out of stock at store, ships Dec 4").
+  return !SHIPPING_OK_PHRASES.some((p) => text.includes(p));
+}
+
 function detectOriginalPrice() {
   for (const selector of ORIGINAL_PRICE_SELECTORS) {
     const elements = document.querySelectorAll(selector);
@@ -322,7 +366,13 @@ function getDeviceType() {
 }
 
 function reportPrice(price, originalPrice) {
-  const unitInfo = detectUnitInfo();
+  const found = findPriceElement();
+  // Don't report a phantom/stale price on an out-of-stock page.
+  if (found && isUnavailable(found.el)) {
+    safeSend({ type: "PRICE_NOT_FOUND" });
+    return;
+  }
+  const unitInfo = found ? detectUnitPrice(found.el) : null;
   safeSend({
     type: "PRICE_DETECTED",
     payload: {
@@ -431,5 +481,6 @@ if (typeof module !== "undefined" && module.exports) {
     detectUnitPrice,
     detectUnitInfo,
     findPriceElement,
+    isUnavailable,
   };
 }
