@@ -35,10 +35,10 @@ function handleMessage(message, _sender, _sendResponse) {
   }
 
   if (message.type === "PRICE_DETECTED") {
-    const { url, price, originalPrice, productName, deviceType } = message.payload;
+    const { url, price, originalPrice, unitPrice, unit, productName, deviceType } = message.payload;
     // Store as pending — do NOT post to API. User must confirm in popup.
     chrome.storage.local.set({
-      pendingReport: { url, price, originalPrice, productName, deviceType, ts: Date.now() },
+      pendingReport: { url, price, originalPrice, unitPrice, unit, productName, deviceType, ts: Date.now() },
     });
     // Badge indicates a price is ready to report.
     chrome.action.setBadgeText({ text: "$" });
@@ -69,6 +69,8 @@ function handleMessage(message, _sender, _sendResponse) {
             is_logged_in: isLoggedIn,
             is_prime_member: isPrimeMember,
             region: region || null,
+            unit_price: pendingReport.unitPrice || null,
+            unit: pendingReport.unit || null,
           }),
         })
           .then((res) => res.json())

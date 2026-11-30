@@ -10,7 +10,49 @@ const {
   extractPrice,
   isNonProductPage,
   extractFromJsonLd,
+  parseUnitPrice,
+  detectUnitPrice,
 } = require("../../extension/content_script");
+
+describe("parseUnitPrice", () => {
+  it("parses Amazon '$6.65 /100 count'", () => {
+    expect(parseUnitPrice("($6.65 /100 count)")).toEqual({ unitPrice: 6.65, unit: "100 count" });
+  });
+
+  it("parses Walmart '$71.99/count'", () => {
+    expect(parseUnitPrice("$71.99/count")).toEqual({ unitPrice: 71.99, unit: "count" });
+  });
+
+  it("parses Target '($0.05/fl oz)' with a multi-word unit", () => {
+    expect(parseUnitPrice("($0.05/fl oz)")).toEqual({ unitPrice: 0.05, unit: "fl oz" });
+  });
+
+  it("returns null when no unit price is present", () => {
+    expect(parseUnitPrice("$15.97")).toBeNull();
+    expect(parseUnitPrice("")).toBeNull();
+  });
+});
+
+describe("detectUnitPrice", () => {
+  it("reads the unit price from the price element's container, not the whole page", () => {
+    document.body.innerHTML = `
+      <div id="wrap">
+        <span class="priceToPay">$15.97</span>
+        <span class="unit">($6.65 /100 count)</span>
+      </div>`;
+    const priceEl = document.querySelector(".priceToPay");
+    expect(detectUnitPrice(priceEl)).toEqual({ unitPrice: 6.65, unit: "100 count" });
+  });
+
+  it("matches a dedicated unit element even when siblings glue in the DOM text", () => {
+    // Regression: concatenated ancestor text was "...countYou save" → the word
+    // boundary failed. Per-element scanning fixes it.
+    document.body.innerHTML = `
+      <div><span class="priceToPay">$71.99</span><div>$71.99/count</div><div>You save $18</div></div>`;
+    const priceEl = document.querySelector(".priceToPay");
+    expect(detectUnitPrice(priceEl)).toEqual({ unitPrice: 71.99, unit: "count" });
+  });
+});
 
 describe("parsePriceText", () => {
   it("strips currency symbols and thousands separators", () => {

@@ -236,18 +236,66 @@ function readMetaPrice(properties) {
 
 // ---------------------------------------------------------------------------
 
-function detectPrice() {
-  // Layer 1: retailer + generic CSS selectors (carousel-excluded).
+// Returns the chosen price element + its value, so the unit price can be scanned
+// from the same spot we're reporting (not a sibling offer or a carousel).
+function findPriceElement() {
   for (const selector of PRICE_SELECTORS) {
-    const elements = document.querySelectorAll(selector);
-    for (const el of elements) {
+    for (const el of document.querySelectorAll(selector)) {
       if (isInCarousel(el)) continue;
       const price = extractPrice(el);
-      if (price !== null) return price;
+      if (price !== null) return { el, price };
     }
   }
-  // Layers 3–4: structured data, then meta tags (harvested from A).
+  return null;
+}
+
+function detectPrice() {
+  const found = findPriceElement();
+  if (found) return found.price;
+  // Fallbacks when no DOM price element matched: structured data, then meta tags.
   return extractFromJsonLd() ?? readMetaPrice(META_PRICE_PROPERTIES);
+}
+
+// Unit price — Amazon/Walmart/Target all print it next to the price
+// ("$6.65 /100 count", "$71.99/count", "($0.05/fl oz)"). Captured so pack-size
+// variants normalize to a common unit instead of reading as a false spread.
+// Matching a known unit vocabulary (not "any word") stops the capture cleanly —
+// otherwise trailing page text ("...count You save $18") bleeds into the unit.
+const UNIT_PRICE_RE =
+  /\$\s?(\d+(?:\.\d+)?)\s*\/\s*(\d+\s*)?(fl\s?oz|fluid\soz|fluid\sounce|ounce|grams|gram|pound|liter|litre|quart|sheet|count|each|oz|ct|lb|ea|ml|qt|g|l)\b/i;
+
+function parseUnitPrice(text) {
+  const match = (text || "").match(UNIT_PRICE_RE);
+  if (!match) return null;
+  const amount = parseFloat(match[1]);
+  if (!(amount > 0)) return null;
+  const qty = match[2] ? match[2].trim() + " " : "";
+  const unit = (qty + match[3]).replace(/\s+/g, " ").trim().toLowerCase();
+  return unit ? { unitPrice: amount, unit } : null;
+}
+
+// Scan the price element's local neighborhood (bounded climb), testing each small
+// element on its own. Per-element (not concatenated ancestor text) so glued
+// sibling text ("...count" + "You save" → "countYou") can't break the match, and
+// a carousel/other-seller unit price can't leak in.
+function detectUnitPrice(priceEl) {
+  let container = priceEl;
+  for (let depth = 0; depth < 4 && container; depth++) {
+    for (const el of [container, ...container.querySelectorAll("*")]) {
+      const text = el.textContent || "";
+      if (text.length <= 60) {
+        const hit = parseUnitPrice(text);
+        if (hit) return hit;
+      }
+    }
+    container = container.parentElement;
+  }
+  return null;
+}
+
+function detectUnitInfo() {
+  const found = findPriceElement();
+  return found ? detectUnitPrice(found.el) : null;
 }
 
 function detectOriginalPrice() {
@@ -274,12 +322,15 @@ function getDeviceType() {
 }
 
 function reportPrice(price, originalPrice) {
+  const unitInfo = detectUnitInfo();
   safeSend({
     type: "PRICE_DETECTED",
     payload: {
       url: window.location.href,
       price,
       originalPrice: originalPrice || null,
+      unitPrice: unitInfo ? unitInfo.unitPrice : null,
+      unit: unitInfo ? unitInfo.unit : null,
       productName: document.title,
       deviceType: getDeviceType(),
     },
@@ -376,5 +427,9 @@ if (typeof module !== "undefined" && module.exports) {
     extractFromJsonLd,
     extractReferenceFromJsonLd,
     readMetaPrice,
+    parseUnitPrice,
+    detectUnitPrice,
+    detectUnitInfo,
+    findPriceElement,
   };
 }
