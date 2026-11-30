@@ -201,8 +201,10 @@
         <input type="checkbox" id="is-prime-member" />
         <label for="is-prime-member">Prime / loyalty member</label>
       </div>
-      <!-- Values MUST match the Region Literal enum in
-           backend/presentation/schemas/price_report.py exactly (canonical set). -->
+      <!-- Values must be a subset of the Region enum in
+           backend/presentation/schemas/price_report.py. "non-us" is intentionally
+           omitted: the current study is US-only. The backend still accepts it for
+           older installs, so don't re-add it here without reopening the study scope. -->
       <select id="region">
         <option value="">Select region…</option>
         <option value="us-northeast">US — Northeast</option>
@@ -210,7 +212,6 @@
         <option value="us-south">US — South</option>
         <option value="us-west">US — West</option>
         <option value="us-other">US — Other</option>
-        <option value="non-us">Outside US</option>
       </select>
     </div>
 
