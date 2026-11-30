@@ -42,6 +42,11 @@ class PriceReport(Base):
     is_prime_member: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
     is_logged_in: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
     device_type: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    # Normalized per-unit price + its unit (e.g. 6.65, "100 count"), captured from
+    # the page so pack-size variants collapse to a common unit instead of reading
+    # as a false price spread. Non-identifying (product attribute, not user data).
+    unit_price: Mapped[float | None] = mapped_column(Float, nullable=True)
+    unit: Mapped[str | None] = mapped_column(String(32), nullable=True)
 
 
 # Legacy column back-fills for pre-existing SQLite dev DBs. New deploys and
@@ -55,6 +60,18 @@ _SQLITE_COLUMN_MIGRATIONS = (
     "ALTER TABLE price_reports ADD COLUMN is_prime_member BOOLEAN",
     "ALTER TABLE price_reports ADD COLUMN is_logged_in BOOLEAN",
     "ALTER TABLE price_reports ADD COLUMN device_type VARCHAR(16)",
+    "ALTER TABLE price_reports ADD COLUMN unit_price REAL",
+    "ALTER TABLE price_reports ADD COLUMN unit VARCHAR(32)",
+)
+
+# Postgres column back-fills. `create_all` only creates MISSING TABLES — it never
+# alters an existing one — so new columns added to the model above would never
+# reach a Postgres table that already holds data. These idempotent
+# ADD COLUMN IF NOT EXISTS statements close that gap (no-op on a fresh deploy
+# where create_all already built the full schema).
+_POSTGRES_COLUMN_MIGRATIONS = (
+    "ALTER TABLE price_reports ADD COLUMN IF NOT EXISTS unit_price DOUBLE PRECISION",
+    "ALTER TABLE price_reports ADD COLUMN IF NOT EXISTS unit VARCHAR(32)",
 )
 
 
@@ -68,6 +85,9 @@ async def create_tables() -> None:
                 except Exception:
                     pass  # column already exists
         elif DATABASE_URL.startswith("postgresql"):
+            # Additive column back-fills (idempotent) before anything else.
+            for statement in _POSTGRES_COLUMN_MIGRATIONS:
+                await conn.execute(text(statement))
             # Lock Supabase's auto-exposed Data API (PostgREST) on this table:
             # RLS enabled with NO policies = deny-all for the anon/authenticated
             # roles, closing direct read/write via the public anon key. Our app

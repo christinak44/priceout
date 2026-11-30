@@ -165,6 +165,43 @@ async def test_report_price_persists_optional_context(
     assert row.original_price == pytest.approx(79.99)
 
 
+async def test_report_price_persists_unit_price(
+    client: httpx.AsyncClient,
+    session_factory: async_sessionmaker,
+) -> None:
+    # Unit price + unit land in the row; `unit` is normalized (lowercased +
+    # whitespace-collapsed) so variant packs group on a common unit downstream.
+    payload = {**_VALID_PAYLOAD, "unit_price": 6.65, "unit": "100  Count"}
+    response = await client.post("/api/v1/report-price", json=payload)
+    assert response.status_code == 200
+
+    async with session_factory() as session:
+        row = (await session.execute(select(PriceReport))).scalars().one()
+    assert row.unit_price == pytest.approx(6.65)
+    assert row.unit == "100 count"
+
+
+async def test_report_price_unit_fields_optional(
+    client: httpx.AsyncClient,
+    session_factory: async_sessionmaker,
+) -> None:
+    # Backward-compat: an extension that doesn't send unit fields still succeeds;
+    # the columns default to null (old build keeps working against new backend).
+    response = await client.post("/api/v1/report-price", json=_VALID_PAYLOAD)
+    assert response.status_code == 200
+
+    async with session_factory() as session:
+        row = (await session.execute(select(PriceReport))).scalars().one()
+    assert row.unit_price is None
+    assert row.unit is None
+
+
+async def test_report_price_rejects_negative_unit_price(client: httpx.AsyncClient) -> None:
+    payload = {**_VALID_PAYLOAD, "unit_price": -1}
+    response = await client.post("/api/v1/report-price", json=payload)
+    assert response.status_code == 422
+
+
 # ---------------------------------------------------------------------------
 # GET /api/v1/prices
 # ---------------------------------------------------------------------------

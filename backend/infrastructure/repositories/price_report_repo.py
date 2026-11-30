@@ -63,6 +63,8 @@ class PriceReportRepository:
         is_prime_member: bool | None = None,
         is_logged_in: bool | None = None,
         device_type: str | None = None,
+        unit_price: float | None = None,
+        unit: str | None = None,
     ) -> PriceReport:
         report = PriceReport(
             clean_url=clean_url,
@@ -74,6 +76,8 @@ class PriceReportRepository:
             is_prime_member=is_prime_member,
             is_logged_in=is_logged_in,
             device_type=device_type,
+            unit_price=unit_price,
+            unit=unit,
         )
         self._session.add(report)
         await self._session.commit()

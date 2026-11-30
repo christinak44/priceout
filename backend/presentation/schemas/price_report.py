@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 # Canonical, constrained context vocabularies (harvested from Track A's Literal
 # enums, harmonized to one kebab-lowercase set shared by the schema AND the
@@ -30,6 +30,21 @@ class PriceReportRequest(BaseModel):
     is_prime_member: bool | None = Field(None, description="User-reported Prime/loyalty membership status")
     is_logged_in: bool | None = Field(None, description="User-reported: were they logged in to the retailer")
     device_type: DeviceType | None = Field(None, description="Coarse device bucket auto-collected from User-Agent")
+    # Per-unit price + its unit (e.g. 6.65, "100 count"), captured from the page.
+    # Lets pack-size variants be normalized to a common unit so they stop reading
+    # as a false price spread. Non-identifying (product attribute, not user data).
+    unit_price: float | None = Field(None, gt=0, le=100_000, description="Normalized per-unit price shown on the page, e.g. $/100 count")
+    unit: str | None = Field(None, max_length=32, description="Unit the unit_price is measured in, e.g. '100 count', 'fl oz'")
+
+    @field_validator("unit")
+    @classmethod
+    def _normalize_unit(cls, value: str | None) -> str | None:
+        """Lowercase + collapse whitespace so '100 Count' and '100 count' group
+        as the same unit downstream. Empty-after-strip becomes None."""
+        if value is None:
+            return None
+        normalized = " ".join(value.split()).lower()
+        return normalized or None
 
 
 class PriceReportResponse(BaseModel):

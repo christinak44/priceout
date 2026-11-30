@@ -139,6 +139,8 @@ async def report_price(
         is_prime_member=payload.is_prime_member,
         is_logged_in=payload.is_logged_in,
         device_type=payload.device_type,
+        unit_price=payload.unit_price,
+        unit=payload.unit,
     )
 
     orig = f"${payload.original_price:.2f}" if payload.original_price else "not detected"
