@@ -22,12 +22,12 @@ Report on **these exact URLs** — same products for everyone so the data lines 
 
 | # | Product | Link |
 |---|---------|------|
-| 1 | Pampers Swaddlers Diapers, Size 1, 96 ct | https://www.amazon.com/Pampers-Baby-Diapers-Swaddlers-Disposable/dp/B08VLCSTPC |
-| 2 | WaterWipes Sensitive Baby Wipes, 240 ct | https://www.amazon.com/WaterWipes-Plastic-Free-Original-baby-Unscented-Hypoallergenic/dp/B00INOM4X6 |
+| 1 | Pampers Swaddlers Diapers, Size 1, 96 ct | https://www.amazon.com/dp/B08VLCSTPC |
+| 2 | VTech DM221 Audio Baby Monitor | https://www.amazon.com/dp/B007NG5UF4 |
 | 3 | Huggies Natural Care Sensitive Wipes, 168 ct | https://www.walmart.com/ip/HUGGIES-Natural-Care-Baby-Wipes-56-sheets-Pack-of-3/38236207 |
-| 4 | Similac 360 Total Care Formula Powder, 30.8 oz | https://www.target.com/p/similac-360-total-care-non-gmo-infant-formula-powder-30-8oz/-/A-86036991 |
-| 5 | VTech DM221 Audio Baby Monitor | https://www.amazon.com/VTech-DM221-Vibrating-Sound-Alert-Intercom/dp/B007NG5UF4 |
-| 6 | Chicco KeyFit 35 Infant Car Seat | https://www.amazon.com/Chicco-Rear-Facing-Infants-Compatible-Strollers/dp/B089HG2QTT |
+| 4 | Graco Pack 'n Play On the Go Zip Playard, Lilac Mod | https://www.walmart.com/ip/Graco-Pack-n-Play-On-the-Go-Playard-Kaden-Unisex-21-21-lbs/15131163088 |
+| 5 | Similac 360 Total Care Formula Powder, 30.8 oz | https://www.target.com/p/similac-360-total-care-non-gmo-infant-formula-powder-30-8oz/-/A-86036991 |
+| 6 | Graco Modes Pramette Travel System, Edison | https://www.target.com/p/-/A-92644417 |
 
 *(Only Amazon, Target, and Walmart pages work. Mix of consumables + durables so we catch both fast- and slow-moving pricing.)*
 
