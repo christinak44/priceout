@@ -2,11 +2,49 @@ import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
+const DESCRIPTION =
+  "Crowd-powered price transparency. PriceOut compares what real shoppers report to surface personalized and surveillance pricing on Amazon, Target, and Walmart.";
+
 export const metadata: Metadata = {
+  metadataBase: new URL("https://priceout.app"),
   title: "PriceOut — See the price behind your price",
-  description:
-    "Crowd-powered price transparency. PriceOut compares what real shoppers report to surface likely personalized / surveillance pricing.",
+  description: DESCRIPTION,
+  keywords: [
+    "surveillance pricing",
+    "personalized pricing",
+    "price transparency",
+    "dynamic pricing",
+    "crowdsourced prices",
+    "Amazon pricing",
+    "is Amazon charging me more",
+    "price comparison extension",
+  ],
   icons: { icon: "/priceout-logo.png" },
+  openGraph: {
+    type: "website",
+    url: "https://priceout.app",
+    siteName: "PriceOut",
+    title: "PriceOut — See the price behind your price",
+    description: DESCRIPTION,
+    images: [
+      { url: "/og.png", width: 1200, height: 630, alt: "PriceOut — See the price behind your price" },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "PriceOut — See the price behind your price",
+    description: DESCRIPTION,
+    images: ["/og.png"],
+  },
+};
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: "PriceOut",
+  url: "https://priceout.app",
+  logo: "https://priceout.app/priceout-logo.png",
+  description: DESCRIPTION,
 };
 
 export default function RootLayout({
@@ -19,6 +57,10 @@ export default function RootLayout({
       <body>
         {children}
         <Analytics />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
       </body>
     </html>
   );
