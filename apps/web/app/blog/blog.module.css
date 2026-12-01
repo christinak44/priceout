@@ -1,149 +1,271 @@
+/* ---- Blog design system (modern editorial, brand-colored tiles) ---- */
+
 .page {
   min-height: 100vh;
-  background: #ffffff;
-  color: #1a1a1a;
+  background: #fbfbfd;
+  color: #15151f;
 }
 
-.main {
-  max-width: 44rem;
+/* ===== Index ===== */
+.indexMain {
+  max-width: 1140px;
   margin: 0 auto;
-  padding: 3rem 1.25rem;
-  line-height: 1.6;
+  padding: 72px 24px 110px;
 }
 
-.h1 {
-  font-size: 28px;
-  margin-bottom: 4px;
+.indexHeader {
+  max-width: 720px;
+  margin: 0 0 52px;
 }
 
-.lead {
-  font-size: 17px;
-  color: #333;
-  margin-bottom: 2rem;
+.eyebrow {
+  display: inline-block;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #3036ab;
+  margin-bottom: 14px;
 }
 
-.h2 {
-  font-size: 18px;
-  margin-top: 2.25rem;
-  margin-bottom: 0.5rem;
+.indexTitle {
+  font-size: clamp(38px, 6vw, 60px);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  font-weight: 800;
+  margin: 0 0 18px;
 }
 
-.meta {
-  font-size: 14px;
-  color: #777;
-  margin-bottom: 1.75rem;
+.indexLead {
+  font-size: 19px;
+  line-height: 1.55;
+  color: #55566a;
 }
 
-/* Index listing */
-.postList {
-  list-style: none;
-  padding: 0;
-  margin: 0;
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+  gap: 28px;
 }
 
-.postCard {
-  display: block;
-  padding: 1.25rem 1.5rem;
-  border: 1px solid #e6e6f0;
-  border-radius: 10px;
+.card {
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border: 1px solid #ececf3;
+  border-radius: 18px;
+  overflow: hidden;
   text-decoration: none;
   color: inherit;
-  transition: border-color 0.15s ease, background 0.15s ease;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
 }
 
-.postCard:hover {
-  border-color: #c7c7e0;
-  background: #f6f6fb;
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 18px 40px -18px rgba(20, 20, 50, 0.3);
+  border-color: #dedef0;
+}
+
+.cardCover {
+  position: relative;
+  padding: 26px 24px 28px;
+  min-height: 188px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  color: #fff;
+}
+
+.cardTag {
+  position: absolute;
+  top: 20px;
+  left: 24px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(2px);
+}
+
+.cardCoverTitle {
+  font-size: 23px;
+  line-height: 1.22;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  margin: 0;
+  text-wrap: balance;
+}
+
+.cardBody {
+  padding: 20px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  flex: 1;
+}
+
+.cardDate {
+  font-size: 13px;
+  font-weight: 600;
+  color: #8a8aa0;
+}
+
+.cardExcerpt {
+  font-size: 15px;
+  line-height: 1.55;
+  color: #55566a;
+  flex: 1;
+}
+
+.cardRead {
+  font-size: 14px;
+  font-weight: 700;
+  color: #3036ab;
+}
+
+/* ===== Accents (dark enough for white text) ===== */
+.accent_indigo { background: linear-gradient(135deg, #3036ab 0%, #5b4be0 100%); }
+.accent_violet { background: linear-gradient(135deg, #5b4be0 0%, #8b5cf6 100%); }
+.accent_teal   { background: linear-gradient(135deg, #155e75 0%, #0e9bb5 100%); }
+.accent_ink    { background: linear-gradient(135deg, #1e1b4b 0%, #3036ab 100%); }
+
+/* ===== Post ===== */
+.postHero {
+  color: #fff;
+}
+
+.postHeroInner {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 44px 24px 54px;
+}
+
+.heroBack {
+  display: inline-block;
+  font-size: 14px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.82);
+  text-decoration: none;
+  margin-bottom: 26px;
+}
+.heroBack:hover { color: #fff; }
+
+.postDate {
+  font-size: 14px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.82);
+  margin: 0 0 12px;
 }
 
 .postTitle {
-  font-size: 19px;
-  margin: 0 0 4px;
-  color: #1a1a2e;
-}
-
-.postDate {
-  font-size: 13px;
-  color: #777;
-  margin: 0 0 8px;
-}
-
-.postExcerpt {
+  font-size: clamp(32px, 5.2vw, 50px);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  font-weight: 800;
   margin: 0;
-  color: #444;
+  text-wrap: balance;
 }
 
-/* Post body */
+.postMain {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 50px 24px 100px;
+}
+
+.article {
+  font-size: 18.5px;
+  line-height: 1.72;
+  color: #24243a;
+}
+
+.article p {
+  margin: 0 0 22px;
+}
+
+.article h2 {
+  font-size: 27px;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  font-weight: 800;
+  margin: 44px 0 16px;
+  color: #15151f;
+}
+
+.article strong {
+  font-weight: 700;
+  color: #15151f;
+}
+
+.article blockquote,
 .callout {
-  margin-top: 2.25rem;
-  padding: 1.25rem 1.5rem;
-  background: #f6f6fb;
-  border: 1px solid #e6e6f0;
-  border-radius: 10px;
-}
-
-.callout .h2 {
-  margin-top: 0;
+  margin: 34px 0;
+  padding: 22px 26px;
+  background: #f1f1fb;
+  border-left: 4px solid #3036ab;
+  border-radius: 0 12px 12px 0;
 }
 
 .calloutText {
   margin: 0;
+  font-size: 17.5px;
+  line-height: 1.65;
+  color: #33334d;
 }
 
-.main ul {
-  padding-left: 1.25rem;
+.calloutHeading {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: #3036ab;
+  margin: 0 0 8px;
 }
 
-.main code {
-  background: #f2f2f2;
-  padding: 1px 5px;
-  border-radius: 4px;
-  font-size: 0.9em;
-}
-
-.main a {
-  color: #3435b8;
-}
-
-.cta {
-  display: inline-block;
-  margin-top: 0.75rem;
-  background: #3435b8;
-  color: #fff;
-  padding: 11px 20px;
-  border-radius: 8px;
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.cta:hover {
-  background: #2a2b99;
-}
-
-/* Win over the generic link color above (higher specificity, not !important). */
-.main a.cta {
-  color: #fff;
-}
-
+/* ===== CTAs + back ===== */
 .ctaRow {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
-  margin-top: 1rem;
+  margin: 46px 0 8px;
 }
 
-.ctaGhost {
-  display: inline-block;
-  margin-top: 0.75rem;
-  padding: 11px 20px;
-  border: 1px solid #3435b8;
-  border-radius: 8px;
-  font-weight: 600;
+.cta {
+  padding: 13px 22px;
+  border-radius: 12px;
+  background: #3036ab;
+  color: #fff;
+  font-weight: 700;
+  font-size: 15px;
   text-decoration: none;
+  transition: background 0.15s ease;
 }
+.cta:hover { background: #23278f; }
+
+.ctaGhost {
+  padding: 13px 22px;
+  border-radius: 12px;
+  border: 1.5px solid #d4d4e6;
+  color: #3036ab;
+  font-weight: 700;
+  font-size: 15px;
+  text-decoration: none;
+  transition: border-color 0.15s ease;
+}
+.ctaGhost:hover { border-color: #3036ab; }
 
 .backLink {
   display: inline-block;
-  margin-top: 2.5rem;
-  font-size: 14px;
+  margin-top: 34px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #8a8aa0;
+  text-decoration: none;
+}
+.backLink:hover { color: #3036ab; }
+
+@media (max-width: 640px) {
+  .grid { grid-template-columns: 1fr; }
+  .indexMain { padding: 48px 20px 72px; }
 }
