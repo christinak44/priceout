@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { POSTS } from "./blog/posts";
 
-const BASE = "https://priceout.app";
+const BASE = "https://www.priceout.app";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();

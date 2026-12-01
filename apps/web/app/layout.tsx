@@ -16,7 +16,7 @@ const DESCRIPTION =
   "Crowd-powered price transparency. PriceOut compares what real shoppers report to surface personalized and surveillance pricing on Amazon, Target, and Walmart.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://priceout.app"),
+  metadataBase: new URL("https://www.priceout.app"),
   title: "PriceOut — See the price behind your price",
   description: DESCRIPTION,
   keywords: [
@@ -32,7 +32,7 @@ export const metadata: Metadata = {
   icons: { icon: "/priceout-logo.png" },
   openGraph: {
     type: "website",
-    url: "https://priceout.app",
+    url: "https://www.priceout.app",
     siteName: "PriceOut",
     title: "PriceOut — See the price behind your price",
     description: DESCRIPTION,
@@ -52,8 +52,8 @@ const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Organization",
   name: "PriceOut",
-  url: "https://priceout.app",
-  logo: "https://priceout.app/priceout-logo.png",
+  url: "https://www.priceout.app",
+  logo: "https://www.priceout.app/priceout-logo.png",
   description: DESCRIPTION,
 };
 
