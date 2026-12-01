@@ -15,6 +15,14 @@ class RecentReport:
 
 
 @dataclass
+class PriceDistribution:
+    reported_price: float
+    unit_price: float | None
+    unit: str | None
+    count: int
+
+
+@dataclass
 class CrowdSummary:
     clean_url: str
     product_name: str
@@ -119,6 +127,31 @@ class PriceReportRepository:
             query = query.where(PriceReport.created_at >= since)
         result = await self._session.execute(query)
         return result.scalar()
+
+    async def get_price_distribution(self, clean_url: str) -> list[PriceDistribution]:
+        """RAW, untrimmed distribution for a URL: each distinct (price, unit_price,
+        unit) with its reporter count. Exposes single-reporter differences the
+        outlier-trimmed summary suppresses."""
+        result = await self._session.execute(
+            select(
+                PriceReport.reported_price,
+                PriceReport.unit_price,
+                PriceReport.unit,
+                func.count().label("count"),
+            )
+            .where(PriceReport.clean_url == clean_url)
+            .group_by(PriceReport.reported_price, PriceReport.unit_price, PriceReport.unit)
+            .order_by(func.count().desc())
+        )
+        return [
+            PriceDistribution(
+                reported_price=row.reported_price,
+                unit_price=row.unit_price,
+                unit=row.unit,
+                count=row.count,
+            )
+            for row in result.all()
+        ]
 
     async def get_crowd_summary(self) -> list[CrowdSummary]:
         """Aggregate crowd data per URL — the foundation of the B2B data API.

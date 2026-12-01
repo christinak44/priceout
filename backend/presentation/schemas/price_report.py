@@ -57,6 +57,17 @@ class PriceReportResponse(BaseModel):
     is_temporal_anomaly: bool = Field(False, description="True when within-window spread exceeds 10% — suggests personalized pricing rather than legitimate repricing")
 
 
+class PriceDistributionRow(BaseModel):
+    """One distinct (price, unit) seen for a URL + how many reporters saw it —
+    the RAW, untrimmed distribution. Surfaces single-reporter differences that the
+    outlier-trimmed summary hides. No PII (no user/region/timestamp)."""
+
+    reported_price: float
+    unit_price: float | None = None
+    unit: str | None = None
+    count: int
+
+
 class PriceSummaryResponse(BaseModel):
     clean_url: str
     product_name: str

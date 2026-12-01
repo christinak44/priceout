@@ -13,6 +13,7 @@ from infrastructure.rate_limiter import TokenBucket
 from infrastructure.repositories.price_report_repo import PriceReportRepository
 from infrastructure.workers.verifier import verify_price
 from presentation.schemas.price_report import (
+    PriceDistributionRow,
     PriceReportRequest,
     PriceReportResponse,
     PriceSummaryResponse,
@@ -222,6 +223,37 @@ async def get_prices(
             last_reported_at=s.last_reported_at,
         )
         for s in summaries
+    ]
+
+
+@router.get(
+    "/prices/raw",
+    response_model=list[PriceDistributionRow],
+    summary="Raw (untrimmed) price distribution for a URL",
+    description=(
+        "Returns each distinct reported price + unit price for a product URL, with "
+        "how many reporters saw it — the RAW distribution before outlier trimming. "
+        "Surfaces single-reporter differences the aggregated summary hides. No PII."
+    ),
+)
+async def get_price_distribution(
+    url: str,
+    session: AsyncSession = Depends(get_session),
+) -> list[PriceDistributionRow]:
+    try:
+        clean_url = sanitize_url(url)
+    except ValueError:
+        return []
+    repo = PriceReportRepository(session)
+    rows = await repo.get_price_distribution(clean_url)
+    return [
+        PriceDistributionRow(
+            reported_price=r.reported_price,
+            unit_price=r.unit_price,
+            unit=r.unit,
+            count=r.count,
+        )
+        for r in rows
     ]
 
 

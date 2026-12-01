@@ -235,6 +235,24 @@ async def test_get_prices_spread_increases_with_variance(client: httpx.AsyncClie
     assert response.json()[0]["spread_pct"] == pytest.approx(100.0)
 
 
+async def test_prices_raw_shows_untrimmed_distribution(client: httpx.AsyncClient) -> None:
+    # The raw endpoint exposes a lone different price that the trimmed summary hides.
+    await client.post("/api/v1/report-price", json={**_VALID_PAYLOAD, "reported_price": 27.97})
+    await client.post(
+        "/api/v1/report-price",
+        json={**_VALID_PAYLOAD, "reported_price": 27.97, "unit_price": 6.65, "unit": "100 count"},
+    )
+    await client.post("/api/v1/report-price", json={**_VALID_PAYLOAD, "reported_price": 29.97})
+
+    r = await client.get("/api/v1/prices/raw", params={"url": _VALID_PAYLOAD["url"]})
+    assert r.status_code == 200
+    rows = r.json()
+    assert {row["reported_price"] for row in rows} == {27.97, 29.97}
+    assert sum(row["count"] for row in rows) == 3
+    # unit_price round-trips on the row that carried it
+    assert any(row["unit_price"] == pytest.approx(6.65) and row["unit"] == "100 count" for row in rows)
+
+
 async def test_crowd_summary_trims_outliers(client: httpx.AsyncClient) -> None:
     # Four honest reports + one forged extreme. With >= 5 reports the outlier is
     # trimmed, so a single poison report can't fabricate a spread signal.
