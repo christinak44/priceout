@@ -96,6 +96,14 @@ function handleMessage(message, _sender, _sendResponse) {
     return;
   }
 
+  if (message.type === "PRICE_UNAVAILABLE") {
+    chrome.action.setBadgeText({ text: "" });
+    chrome.storage.local.set({
+      reportStatus: { state: "unavailable", ts: Date.now() },
+    });
+    return;
+  }
+
   if (message.type === "PRICE_DETECTED") {
     const { url, price, originalPrice, unitPrice, unit, productName, deviceType } = message.payload;
     // Store as pending — do NOT post to API. User must confirm in popup.

@@ -159,3 +159,19 @@ describe("PRICE_DETECTED", () => {
     expect(staged[0].pendingReport.price).toBe(24.99);
   });
 });
+
+describe("PRICE_UNAVAILABLE", () => {
+  it("flags out-of-stock status and never POSTs", async () => {
+    global.chrome = mockChrome(undefined);
+    global.fetch = jest.fn(okResponse);
+
+    handleMessage({ type: "PRICE_UNAVAILABLE" });
+    await flush();
+
+    expect(global.fetch).not.toHaveBeenCalled();
+    const statusSet = global.chrome.storage.local.set.mock.calls.find(
+      ([a]) => a.reportStatus && a.reportStatus.state === "unavailable"
+    );
+    expect(statusSet).toBeTruthy();
+  });
+});

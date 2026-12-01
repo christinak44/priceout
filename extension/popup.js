@@ -111,9 +111,17 @@ function applyStatus(state) {
     case "not_found":
       // Replace the stuck "Detecting price…" header with a clear next step.
       document.getElementById("product-name").textContent =
-        "No price detected. Try reloading — the page may still be loading, or the item is out of stock.";
+        "No price detected. Try reloading — the page may still be loading.";
       document.getElementById("price").textContent = "—";
       btn.textContent = "No price found on page";
+      btn.style.background = "#9a97b0";
+      setTimeout(resetBtn, 2500);
+      break;
+    case "unavailable":
+      document.getElementById("product-name").textContent =
+        "This item is out of stock, so there's no price to report.";
+      document.getElementById("price").textContent = "—";
+      btn.textContent = "Out of stock";
       btn.style.background = "#9a97b0";
       setTimeout(resetBtn, 2500);
       break;

@@ -413,9 +413,10 @@ function getDeviceType() {
 
 function reportPrice(price, originalPrice) {
   const found = findPriceElement();
-  // Don't report a phantom/stale price on an out-of-stock page.
+  // Don't report a phantom/stale price on an out-of-stock page. Distinct signal
+  // from PRICE_NOT_FOUND so the popup can say "out of stock" vs "no price / reload".
   if (found && isUnavailable(found.el)) {
-    safeSend({ type: "PRICE_NOT_FOUND" });
+    safeSend({ type: "PRICE_UNAVAILABLE" });
     return;
   }
   const unitInfo = found ? detectUnitPrice(found.el) : null;
