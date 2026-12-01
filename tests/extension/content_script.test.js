@@ -13,7 +13,22 @@ const {
   parseUnitPrice,
   detectUnitPrice,
   isUnavailable,
+  detectPrice,
 } = require("../../extension/content_script");
+
+describe("detectPrice selector robustness", () => {
+  it("detects price from the newer Amazon .apexPriceToPay layout", () => {
+    document.body.innerHTML =
+      `<div id="centerCol"><span class="apexPriceToPay"><span class="a-offscreen">$41.95</span></span></div>`;
+    expect(detectPrice()).toBe(41.95);
+  });
+
+  it("falls back to a price in the main product column when specific selectors miss", () => {
+    document.body.innerHTML =
+      `<div id="centerCol"><div class="a-price"><span class="a-offscreen">$27.97</span></div></div>`;
+    expect(detectPrice()).toBe(27.97);
+  });
+});
 
 describe("isUnavailable (out-of-stock guard)", () => {
   const withBuyBox = (inner) => {

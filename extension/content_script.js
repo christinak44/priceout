@@ -29,6 +29,16 @@ const PRICE_SELECTORS = [
   "#corePriceDisplay_desktop_feature_div .a-offscreen",
   "#priceblock_ourprice",
   "#priceblock_dealprice",
+
+  // Amazon — additional layout variants (a page that matched none of the above is
+  // what left a real participant stuck on "no price"). Added for robustness.
+  ".apexPriceToPay .a-offscreen",
+  "#corePriceDisplay_desktop_feature_div .a-price .a-offscreen",
+  "#tp_price_block_total_price_ww .a-offscreen",
+  "#sns-base-price",
+  // Broad last-resort inside the main product column (carousels excluded at match
+  // time), for buy-box layouts the specific selectors miss.
+  "#centerCol .a-price .a-offscreen",
   // NOTE: .a-price-whole intentionally omitted — captures dollars only, not cents
 
   // Target
@@ -430,6 +440,13 @@ if (!window.__priceoutReportedUrls) {
 
 let activeObserver = null;
 let activeTimer = null;
+let activePoll = null;
+
+function cleanupWatchers() {
+  if (activeObserver) { activeObserver.disconnect(); activeObserver = null; }
+  if (activeTimer) { clearTimeout(activeTimer); activeTimer = null; }
+  if (activePoll) { clearInterval(activePoll); activePoll = null; }
+}
 
 function runDetection() {
   const url = window.location.href;
@@ -442,9 +459,7 @@ function runDetection() {
   if (window.__priceoutReportedUrls.has(url)) return;
   window.__priceoutReportedUrls.add(url);
 
-  // Cancel any previous observer still waiting on the old page.
-  if (activeObserver) { activeObserver.disconnect(); activeObserver = null; }
-  if (activeTimer) { clearTimeout(activeTimer); activeTimer = null; }
+  cleanupWatchers(); // cancel watchers still waiting on the previous page
 
   const immediatePrice = detectPrice();
   if (immediatePrice !== null) {
@@ -452,28 +467,34 @@ function runDetection() {
     return;
   }
 
-  // Price not in DOM yet — wait for React to render it.
-  activeTimer = setTimeout(() => {
-    if (activeObserver) {
-      activeObserver.disconnect();
-      activeObserver = null;
-    }
-    safeSend({ type: "PRICE_NOT_FOUND" });
-  }, 8000);
+  // Resolve exactly once — report the price or give up — so the observer and the
+  // poll backstop can't double-fire.
+  let settled = false;
+  const finish = (price) => {
+    if (settled) return;
+    settled = true;
+    cleanupWatchers();
+    if (price !== null) reportPrice(price, detectOriginalPrice());
+    else safeSend({ type: "PRICE_NOT_FOUND" });
+  };
 
+  // Give up after 15s (was 8s — too short for slow loads / layout variants that
+  // left a real participant stuck with no price).
+  activeTimer = setTimeout(() => finish(null), 15000);
+
+  // Re-check when React/SPA mutates the DOM (price usually renders after load).
   activeObserver = new MutationObserver(() => {
     const price = detectPrice();
-    if (price !== null) {
-      // Wait one more tick — comparison price often renders slightly after sale price.
-      setTimeout(() => {
-        clearTimeout(activeTimer);
-        if (activeObserver) { activeObserver.disconnect(); activeObserver = null; }
-        reportPrice(price, detectOriginalPrice());
-      }, 300);
-    }
+    // Wait one tick — the comparison/was price often renders just after the price.
+    if (price !== null) setTimeout(() => finish(price), 300);
   });
-
   activeObserver.observe(document.body, { childList: true, subtree: true });
+
+  // Backstop poll in case a price render doesn't trip the observer.
+  activePoll = setInterval(() => {
+    const price = detectPrice();
+    if (price !== null) finish(price);
+  }, 1500);
 }
 
 // Bootstrap only runs in the extension runtime (content script), where `module`

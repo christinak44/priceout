@@ -109,6 +109,10 @@ function applyStatus(state) {
       setTimeout(resetBtn, 3000);
       break;
     case "not_found":
+      // Replace the stuck "Detecting price…" header with a clear next step.
+      document.getElementById("product-name").textContent =
+        "No price detected. Try reloading — the page may still be loading, or the item is out of stock.";
+      document.getElementById("price").textContent = "—";
       btn.textContent = "No price found on page";
       btn.style.background = "#9a97b0";
       setTimeout(resetBtn, 2500);
