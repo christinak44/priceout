@@ -3,7 +3,7 @@ import { API_BASE } from "@/lib/api";
 import styles from "./Nav.module.css";
 
 type Variant = "light" | "dark";
-type Active = "home" | "dashboard" | "privacy" | "help";
+type Active = "home" | "dashboard" | "privacy" | "help" | "blog";
 
 export function Nav({ variant, active }: { variant: Variant; active: Active }) {
   const variantClass = variant === "light" ? styles.light : styles.dark;
@@ -30,6 +30,12 @@ export function Nav({ variant, active }: { variant: Variant; active: Active }) {
           className={active === "help" ? styles.active : undefined}
         >
           Help
+        </Link>
+        <Link
+          href="/blog"
+          className={active === "blog" ? styles.active : undefined}
+        >
+          Blog
         </Link>
         <a href={`${API_BASE}/docs`} target="_blank" rel="noopener noreferrer">API</a>
         <Link
