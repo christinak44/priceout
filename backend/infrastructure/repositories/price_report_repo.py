@@ -32,13 +32,24 @@ class CrowdSummary:
     max_price: float
     currency: str
     last_reported_at: datetime
+    raw_min_price: float = 0.0
+    raw_max_price: float = 0.0
+    has_outlier: bool = False
 
     @property
     def spread_pct(self) -> float:
-        """Price spread across all crowd reports — key surveillance pricing signal."""
+        """Outlier-trimmed spread — the poisoning-resistant public signal."""
         if self.min_price == 0:
             return 0.0
         return round((self.max_price - self.min_price) / self.min_price * 100, 2)
+
+    @property
+    def raw_spread_pct(self) -> float:
+        """Spread across ALL reports before trimming — exceeds spread_pct when a
+        single reporter diverged (the personalization signal the trim would hide)."""
+        if self.raw_min_price == 0:
+            return 0.0
+        return round((self.raw_max_price - self.raw_min_price) / self.raw_min_price * 100, 2)
 
 
 _MIN_REPORTS_FOR_TRIM = 5
@@ -177,17 +188,25 @@ class PriceReportRepository:
 
         summaries: list[CrowdSummary] = []
         for clean_url, rows in groups.items():
-            retained = _trim_outliers(sorted(r.reported_price for r in rows))
+            all_prices = sorted(r.reported_price for r in rows)
+            retained = _trim_outliers(all_prices)
+            t_min, t_max = min(retained), max(retained)
+            raw_min, raw_max = all_prices[0], all_prices[-1]
             summaries.append(
                 CrowdSummary(
                     clean_url=clean_url,
                     product_name=rows[-1].product_name,  # most recently reported
                     report_count=len(rows),
                     avg_price=round(sum(retained) / len(retained), 2),
-                    min_price=round(min(retained), 2),
-                    max_price=round(max(retained), 2),
+                    min_price=round(t_min, 2),
+                    max_price=round(t_max, 2),
                     currency=rows[-1].currency,
                     last_reported_at=max(r.created_at for r in rows),
+                    raw_min_price=round(raw_min, 2),
+                    raw_max_price=round(raw_max, 2),
+                    # A trimmed-off value strictly outside the trimmed range is a real
+                    # divergent reporter (not just an identical value the trim dropped).
+                    has_outlier=(raw_min < t_min or raw_max > t_max),
                 )
             )
         summaries.sort(key=lambda s: s.report_count, reverse=True)

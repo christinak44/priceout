@@ -75,6 +75,11 @@ class PriceSummaryResponse(BaseModel):
     avg_price: float
     min_price: float
     max_price: float
-    spread_pct: float = Field(description="Price spread across all reports — key surveillance pricing signal")
+    spread_pct: float = Field(description="Outlier-TRIMMED price spread — the poisoning-resistant public signal")
     currency: str
     last_reported_at: datetime
+    # Raw/untrimmed view so a single divergent reporter (possible personalization)
+    # isn't silently dropped by the trim. raw_spread_pct > spread_pct ⇒ someone saw
+    # a different price; has_price_outlier flags it for investigation.
+    raw_spread_pct: float = Field(0.0, description="Spread across ALL reports before trimming")
+    has_price_outlier: bool = Field(False, description="A reporter saw a price outside the trimmed range — investigate (personalization or noise)")

@@ -235,6 +235,27 @@ async def test_get_prices_spread_increases_with_variance(client: httpx.AsyncClie
     assert response.json()[0]["spread_pct"] == pytest.approx(100.0)
 
 
+async def test_prices_flags_single_reporter_outlier(client: httpx.AsyncClient) -> None:
+    # 6 at one price + 1 higher: the trim hides the lone value from spread_pct, but
+    # has_price_outlier + raw_spread_pct surface it (the personalization signal).
+    for _ in range(6):
+        await client.post("/api/v1/report-price", json={**_VALID_PAYLOAD, "reported_price": 27.97})
+    await client.post("/api/v1/report-price", json={**_VALID_PAYLOAD, "reported_price": 29.97})
+
+    s = (await client.get("/api/v1/prices")).json()[0]
+    assert s["spread_pct"] == pytest.approx(0.0)        # public: trimmed clean
+    assert s["has_price_outlier"] is True               # but flagged for investigation
+    assert s["raw_spread_pct"] > 0                       # raw shows the divergence
+
+
+async def test_prices_no_outlier_flag_when_uniform(client: httpx.AsyncClient) -> None:
+    for _ in range(6):
+        await client.post("/api/v1/report-price", json={**_VALID_PAYLOAD, "reported_price": 27.97})
+    s = (await client.get("/api/v1/prices")).json()[0]
+    assert s["has_price_outlier"] is False
+    assert s["raw_spread_pct"] == pytest.approx(0.0)
+
+
 async def test_prices_raw_shows_untrimmed_distribution(client: httpx.AsyncClient) -> None:
     # The raw endpoint exposes a lone different price that the trimmed summary hides.
     await client.post("/api/v1/report-price", json={**_VALID_PAYLOAD, "reported_price": 27.97})

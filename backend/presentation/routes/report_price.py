@@ -221,6 +221,8 @@ async def get_prices(
             spread_pct=s.spread_pct,
             currency=s.currency,
             last_reported_at=s.last_reported_at,
+            raw_spread_pct=s.raw_spread_pct,
+            has_price_outlier=s.has_outlier,
         )
         for s in summaries
     ]
@@ -291,4 +293,6 @@ async def get_price_for_url(
         spread_pct=match.spread_pct,
         currency=match.currency,
         last_reported_at=match.last_reported_at,
+        raw_spread_pct=match.raw_spread_pct,
+        has_price_outlier=match.has_outlier,
     )
