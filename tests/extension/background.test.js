@@ -39,6 +39,8 @@ function mockChrome(pendingReport) {
 
 function okResponse() {
   return Promise.resolve({
+    ok: true,
+    status: 200,
     json: () =>
       Promise.resolve({
         accepted: true,
@@ -75,6 +77,47 @@ describe("USER_SUBMITTED", () => {
     expect(body.reported_price).toBe(24.99);
     expect(body.original_price).toBe(29.99);
     expect(body.region).toBe("us-west");
+  });
+
+  it("retries a transient failure and then succeeds", async () => {
+    jest.useFakeTimers();
+    global.chrome = mockChrome(PENDING);
+    let calls = 0;
+    global.fetch = jest.fn(() => {
+      calls += 1;
+      return calls === 1 ? Promise.reject(new TypeError("network")) : okResponse();
+    });
+
+    handleMessage({
+      type: "USER_SUBMITTED",
+      payload: { isLoggedIn: false, isPrimeMember: false, region: null },
+    });
+    await jest.advanceTimersByTimeAsync(2000); // past the 1s backoff
+    jest.useRealTimers();
+
+    expect(global.fetch).toHaveBeenCalledTimes(2);
+    const success = global.chrome.storage.local.set.mock.calls.find(
+      ([a]) => a.reportStatus && a.reportStatus.state === "success"
+    );
+    expect(success).toBeTruthy();
+  });
+
+  it("queues the report after exhausting retries", async () => {
+    jest.useFakeTimers();
+    global.chrome = mockChrome(PENDING);
+    global.fetch = jest.fn(() => Promise.reject(new TypeError("network")));
+
+    handleMessage({
+      type: "USER_SUBMITTED",
+      payload: { isLoggedIn: false, isPrimeMember: false, region: null },
+    });
+    await jest.advanceTimersByTimeAsync(20000); // past all backoffs (1+3+6s)
+    jest.useRealTimers();
+
+    expect(global.fetch).toHaveBeenCalledTimes(4); // MAX_ATTEMPTS
+    const queued = global.chrome.storage.local.set.mock.calls.find(([a]) => a.failedReports);
+    expect(queued).toBeTruthy();
+    expect(queued[0].failedReports).toHaveLength(1);
   });
 
   it("does nothing when there is no pending report", async () => {
