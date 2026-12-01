@@ -9,6 +9,7 @@ export const metadata = {
 export default function BabyAislePostPage() {
   return (
     <PostShell
+      slug="baby-aisle-price-check"
       title="What 12 shoppers found in the baby aisle"
       date="December 2026"
       accent="ink"
@@ -35,7 +36,7 @@ export default function BabyAislePostPage() {
       <h2>The one wrinkle</h2>
       <p>
         One shopper saw a different price than everyone else on one product. Same
-        product ID, same listing, a different number. Worth a look? Sure. A
+        product ID, same listing&mdash;a different number. Worth a look? Sure. A
         scandal? No.
       </p>
       <p>
@@ -91,7 +92,7 @@ export default function BabyAislePostPage() {
 
       <p>
         If you want in, the extension runs on Amazon, Target, and Walmart. It stays
-        out of the way until you click, and reports are fully anonymous. Nothing
+        out of the way until you click, and reports are fully anonymous&mdash;nothing
         links one back to you. Report a few prices on things you were buying anyway.
         The more people checking the same products around the same time, the sharper
         the picture gets, and the next study gets to be the interesting one.

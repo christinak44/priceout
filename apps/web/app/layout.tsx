@@ -1,6 +1,16 @@
 import type { Metadata } from "next";
+import { Poppins } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
+
+// Light, airy display sans for blog headings (exposed as a CSS var, used only by
+// the blog styles). Body stays on the system sans.
+const display = Poppins({
+  subsets: ["latin"],
+  weight: ["200", "300", "400", "500", "600"],
+  variable: "--font-display",
+  display: "swap",
+});
 
 const DESCRIPTION =
   "Crowd-powered price transparency. PriceOut compares what real shoppers report to surface personalized and surveillance pricing on Amazon, Target, and Walmart.";
@@ -53,7 +63,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang="en" className={display.variable}>
       <body>
         {children}
         <Analytics />

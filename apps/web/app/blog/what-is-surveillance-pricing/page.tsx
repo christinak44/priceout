@@ -9,58 +9,64 @@ export const metadata = {
 export default function Page() {
   return (
     <PostShell
+      slug="what-is-surveillance-pricing"
       title="What surveillance pricing actually is (and isn't)"
       date="December 2026"
       accent="indigo"
     >
       <p>
-        &ldquo;Surveillance pricing&rdquo; sounds like a conspiracy. Most of the
-        time it isn&rsquo;t one. Let&rsquo;s be precise about what it means, because
-        the term gets thrown at things that are just normal retail.
+        The term &ldquo;surveillance pricing&rdquo; sounds like a conspiracy theory.
+        Most of the time, it isn&rsquo;t. Let&rsquo;s get clear on what it actually
+        means, because people throw the phrase at a lot of normal retail stuff.
       </p>
       <p>
-        Surveillance pricing is when a seller shows <strong>you specifically</strong>{" "}
-        a different price for the same product, based on what they know about you.
-        Your location, your purchase history, whether you&rsquo;re logged in, the
-        device you&rsquo;re on. Same product, same moment, different price, because
-        of who you are.
-      </p>
-      <p>That&rsquo;s different from a few things people mix it up with:</p>
-      <p>
-        <strong>Dynamic pricing</strong> is the price moving for everyone at once.
-        Airlines, hotels, rideshare. It changes by the hour, but for whoever&rsquo;s
-        looking, not just for you.
+        At its core, surveillance pricing is when a seller shows you a different
+        price for the exact same item based on what they know about you&mdash;your
+        location, your past orders, whether you&rsquo;re logged in, or the device in
+        your hand. Same product, same moment, different price, because of
+        who&rsquo;s looking.
       </p>
       <p>
-        <strong>Sales and coupons</strong> are discounts anyone can get. A member
-        price, a promo code. You opted in, and it&rsquo;s the same deal for everyone
-        who opts in.
+        That&rsquo;s not the same thing as a few other pricing quirks people lump
+        together:
       </p>
       <p>
-        <strong>Marketplace churn</strong> is the big one on Amazon. The buy box
-        rotates between third-party sellers, so the same product shows $27 from one
-        seller and $29 from another, minute to minute. That&rsquo;s not Amazon
-        pricing <strong>you</strong>. It&rsquo;s which seller is winning the slot.
+        <strong>Dynamic pricing</strong> is when prices shift for everyone at once.
+        Flights, hotels, rideshares&mdash;the number changes by the hour, sure, but
+        it&rsquo;s moving for whoever checks, not singled out for you.
       </p>
       <p>
-        The reason surveillance pricing is hard to pin down is that it hides inside
-        all that noise. If you see a higher price, was it personalization, a seller
-        swap, or a price that ticked up five minutes ago? You, alone, staring at one
-        screen, can&rsquo;t tell. You have nothing to compare against.
+        <strong>Sales and coupons</strong> are open to anyone who grabs them. A
+        member discount or a promo code might ask you to opt in, but it&rsquo;s the
+        same offer for everyone else doing the same thing.
       </p>
       <p>
-        That&rsquo;s the whole problem PriceOut is built around. One person
-        can&rsquo;t detect personalized pricing. A crowd can. If ten people check
-        the same product at the same time and nine see $27 while one sees $31, that
-        gap is worth a look. Not proof on its own, but a lead. The more people
-        checking, the clearer it gets which differences are personal and which are
-        just the market being the market.
+        <strong>Marketplace churn</strong> is huge on Amazon. Third-party sellers
+        rotate through the buy box, so one minute you see $27 and the next minute
+        it&rsquo;s $29 from someone else. That isn&rsquo;t Amazon testing a higher
+        price on you; it&rsquo;s just a different seller winning the spot.
       </p>
       <p>
-        We&rsquo;re careful with the word &ldquo;surveillance&rdquo; for that reason.
-        Most price differences have a boring explanation, and we&rsquo;d rather say
-        &ldquo;we checked and it was uniform&rdquo; than cry wolf. But the only way
-        to know the boring explanation is the real one is to actually look, together.
+        The hard part is that surveillance pricing blends right into all that noise.
+        If you spot a higher price, how do you know if it&rsquo;s targeted to you, a
+        seller swap, or a price that just bumped up five minutes ago? Sitting alone
+        in front of one screen, you really can&rsquo;t. You have nothing to compare
+        it against.
+      </p>
+      <blockquote>
+        That&rsquo;s why we built PriceOut. One person can&rsquo;t really spot
+        personalized pricing on their own, but a crowd can. If ten people look up
+        the same item at the same time and nine see $27 while one sees $31,
+        that&rsquo;s worth paying attention to. It&rsquo;s not proof on its own, just
+        a signal worth checking. The more people looking, the easier it is to tell
+        what&rsquo;s personal from what&rsquo;s just normal market movement.
+      </blockquote>
+      <p>
+        We try not to use the word &ldquo;surveillance&rdquo; loosely for that exact
+        reason. Most price gaps turn out to have a pretty ordinary explanation, and
+        we&rsquo;d much rather check, see flat prices, and say &ldquo;looks
+        normal&rdquo; than jump at shadows. Still, the only way to know it&rsquo;s a
+        normal explanation is to actually look together.
       </p>
     </PostShell>
   );

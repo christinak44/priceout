@@ -2,7 +2,7 @@
 
 .page {
   min-height: 100vh;
-  background: #fbfbfd;
+  background: #f4f4fb;
   color: #15151f;
 }
 
@@ -29,10 +29,11 @@
 }
 
 .indexTitle {
-  font-size: clamp(38px, 6vw, 60px);
-  line-height: 1.04;
+  font-family: var(--font-display), -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: clamp(42px, 6vw, 64px);
+  line-height: 1.12;
   letter-spacing: -0.02em;
-  font-weight: 800;
+  font-weight: 200;
   margin: 0 0 18px;
 }
 
@@ -91,9 +92,10 @@
 }
 
 .cardCoverTitle {
+  font-family: var(--font-display), -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 23px;
-  line-height: 1.22;
-  font-weight: 800;
+  line-height: 1.25;
+  font-weight: 500;
   letter-spacing: -0.01em;
   margin: 0;
   text-wrap: balance;
@@ -161,38 +163,218 @@
 }
 
 .postTitle {
-  font-size: clamp(32px, 5.2vw, 50px);
-  line-height: 1.08;
-  letter-spacing: -0.02em;
-  font-weight: 800;
+  font-family: var(--font-display), -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: clamp(34px, 5.4vw, 54px);
+  line-height: 1.16;
+  letter-spacing: -0.025em;
+  font-weight: 200;
   margin: 0;
   text-wrap: balance;
 }
 
-.postMain {
-  max-width: 680px;
+.postLayout {
+  max-width: 1060px;
   margin: 0 auto;
-  padding: 50px 24px 100px;
+  padding: 46px 24px 68px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 290px;
+  gap: 52px;
+  align-items: start;
+}
+
+.postMain {
+  min-width: 0;
+}
+
+.sidebar {
+  position: sticky;
+  top: 28px;
+}
+
+.sidebarTitle {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: #8a8aa0;
+  margin: 0 0 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e6e6f0;
+}
+
+.sidebarList {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.sidebarCard {
+  display: flex;
+  gap: 12px;
+  text-decoration: none;
+  color: inherit;
+}
+
+.sidebarDot {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin-top: 6px;
+  border-radius: 3px;
+}
+
+.sidebarTag {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #3036ab;
+  margin-bottom: 4px;
+}
+
+.sidebarCardTitle {
+  display: block;
+  font-size: 15px;
+  line-height: 1.4;
+  font-weight: 600;
+  color: #2a2a40;
+}
+
+.sidebarCard:hover .sidebarCardTitle {
+  color: #3036ab;
+}
+
+/* Opaque colored band that breaks up the page before the footer. */
+.ctaBand {
+  color: #fff;
+}
+
+.ctaBandInner {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 58px 24px 62px;
+  text-align: center;
+}
+
+.ctaBandTitle {
+  font-family: var(--font-display), -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: clamp(26px, 4vw, 34px);
+  font-weight: 200;
+  letter-spacing: -0.02em;
+  margin: 0 0 12px;
+}
+
+.ctaBandText {
+  font-size: 17px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.86);
+  max-width: 460px;
+  margin: 0 auto 26px;
+}
+
+.ctaBandInner .ctaRow {
+  justify-content: center;
+  margin: 0;
+}
+
+.ctaOnDark {
+  padding: 13px 24px;
+  border-radius: 12px;
+  background: #fff;
+  color: #1a1a2e;
+  font-weight: 700;
+  font-size: 15px;
+  text-decoration: none;
+}
+
+.ctaGhostOnDark {
+  padding: 13px 24px;
+  border-radius: 12px;
+  border: 1.5px solid rgba(255, 255, 255, 0.5);
+  color: #fff;
+  font-weight: 700;
+  font-size: 15px;
+  text-decoration: none;
+}
+
+@media (max-width: 860px) {
+  .postLayout {
+    grid-template-columns: 1fr;
+    gap: 36px;
+  }
+  .sidebar {
+    position: static;
+  }
+  .article {
+    padding: 30px 22px;
+    column-count: 1;
+  }
 }
 
 .article {
-  font-size: 18.5px;
-  line-height: 1.72;
-  color: #24243a;
+  background: #fff;
+  border: 1px solid #ececf3;
+  border-radius: 20px;
+  padding: 44px 48px;
+  font-family: var(--font-display), -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 18px;
+  font-weight: 300;
+  line-height: 1.82;
+  color: #45454f;
+  column-count: 2;
+  column-gap: 46px;
+  column-rule: 1px solid #eeeef5;
+}
+
+/* Opt-in single column — use for longer entries. */
+.articleSingle {
+  column-count: 1;
 }
 
 .article p {
-  margin: 0 0 22px;
+  margin: 0 0 18px;
+}
+
+/* Opening paragraph spans both columns so the drop cap leads the whole article. */
+.article > p:first-of-type {
+  column-span: all;
+}
+
+/* Standalone drop cap on the opening paragraph — its own eye-puller. */
+.article > p:first-of-type::first-letter {
+  float: left;
+  font-family: var(--font-display), -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 3.6em;
+  line-height: 0.72;
+  font-weight: 500;
+  color: #3036ab;
+  margin: 8px 14px 0 0;
 }
 
 .article h2 {
-  font-size: 27px;
-  line-height: 1.25;
-  letter-spacing: -0.01em;
-  font-weight: 800;
-  margin: 44px 0 16px;
-  color: #15151f;
+  column-span: all;
+  font-family: var(--font-display), -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 25px;
+  line-height: 1.32;
+  letter-spacing: -0.015em;
+  font-weight: 400;
+  margin: 40px 0 18px;
+  color: #1f1f2b;
 }
+
+/* Small editorial section marker in brand color under each heading. */
+.article h2::after {
+  content: "";
+  display: block;
+  width: 46px;
+  height: 3px;
+  margin-top: 14px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #3036ab, #24cbe5);
+}
+
 
 .article strong {
   font-weight: 700;
@@ -201,11 +383,12 @@
 
 .article blockquote,
 .callout {
+  column-span: all;
   margin: 34px 0;
-  padding: 22px 26px;
-  background: #f1f1fb;
+  padding: 24px 28px;
+  background: #ebebfb;
   border-left: 4px solid #3036ab;
-  border-radius: 0 12px 12px 0;
+  border-radius: 0 14px 14px 0;
 }
 
 .calloutText {
