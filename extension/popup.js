@@ -127,21 +127,19 @@ function resetBtn() {
   btn.style.opacity = "1";
 }
 
-// On open: check if pendingReport belongs to the current tab's page.
-// If the URL doesn't match (user navigated to a new product), show "Detecting…"
-// and wait for onChanged to deliver the new pending report.
-chrome.storage.local.get("pendingReport", ({ pendingReport }) => {
-  if (!pendingReport) return; // stays at default "Detecting price…"
-
-  chrome.tabs.query({ active: true, currentWindow: true }, ([tab]) => {
-    try {
-      const currentPath = new URL(tab.url).pathname;
-      const reportedPath = new URL(pendingReport.url).pathname;
-      if (currentPath !== reportedPath) return; // stays at "Detecting price…"
-    } catch (_) {
-      // URL parse failed — fall through and render what we have
+// On open: ask the content script to re-read THIS page (catches variant switches
+// where the price changed), and only render a stored report if it's for the EXACT
+// current URL. An exact-URL match avoids showing the previous variant's price when
+// only a query param changed. Otherwise we stay on "Detecting price…" until the
+// fresh read lands via onChanged.
+chrome.tabs.query({ active: true, currentWindow: true }, ([tab]) => {
+  if (tab?.id) {
+    chrome.tabs.sendMessage(tab.id, { type: "REQUEST_DETECT" }, () => void chrome.runtime.lastError);
+  }
+  chrome.storage.local.get("pendingReport", ({ pendingReport }) => {
+    if (pendingReport && tab?.url && pendingReport.url === tab.url) {
+      renderPending(pendingReport);
     }
-    renderPending(pendingReport);
   });
 });
 
@@ -150,14 +148,7 @@ chrome.storage.onChanged.addListener((changes) => {
   if (changes.pendingReport?.newValue) {
     chrome.tabs.query({ active: true, currentWindow: true }, ([tab]) => {
       const report = changes.pendingReport.newValue;
-      try {
-        const currentPath = new URL(tab.url).pathname;
-        const reportedPath = new URL(report.url).pathname;
-        if (currentPath !== reportedPath) return;
-      } catch (_) {
-        // fall through
-      }
-      renderPending(report);
+      if (tab?.url && report.url === tab.url) renderPending(report);
     });
   }
   if (changes.lastReport?.newValue) renderLastReport(changes.lastReport.newValue);

@@ -520,6 +520,18 @@ if (typeof module === "undefined") {
     lastHref = location.href;
     setTimeout(runDetection, 600);
   });
+
+  // The popup asks for a fresh read when it opens. Bypass the per-URL dedup so a
+  // variant switch (new price, sometimes same path) re-detects the CURRENT page
+  // instead of leaving a stale price from the previous variant.
+  if (chrome?.runtime?.onMessage) {
+    chrome.runtime.onMessage.addListener((msg) => {
+      if (msg?.type === "REQUEST_DETECT") {
+        window.__priceoutReportedUrls.delete(location.href);
+        runDetection();
+      }
+    });
+  }
 }
 
 // Test-only export — inert in the browser (`module` is undefined there, so the
