@@ -12,18 +12,13 @@ surface likely **personalized / surveillance pricing**. The product is published
 as **aggregate findings** (B2B, advocacy, research, media) — never as user-level
 data.
 
-This is the single, merged production app synthesized from two prototype tracks:
-**Track B is the base** (compliant verifier + data-source architecture), with a
-specific set of components **harvested from Track A**. See
-[`docs/openprice-merge-blueprint.md`](docs/openprice-merge-blueprint.md) for the
-file-level merge recipe and [`docs/NAMING.md`](docs/NAMING.md) for the naming
-decision.
-
-> **Compliance is binding.** Read [`docs/COMPLIANCE.md`](docs/COMPLIANCE.md) and
-> [`docs/openprice-compliance-guardrails.md`](docs/openprice-compliance-guardrails.md)
-> before changing any data-flow code. No HTML price scraping; no silent submit;
+> **Privacy & compliance by design.** No HTML price scraping; no silent submit;
 > `credentials: 'omit'`; user-reported context only; crowd-only is the production
-> data model.
+> data model. Reports are anonymous — no name, email, or account collected.
+
+> **License — source-available, _not_ open source.** You may read and evaluate
+> this code; copying, modifying, redistributing, or any commercial or product
+> use requires prior written permission. See [`LICENSE`](LICENSE).
 
 ---
 
@@ -40,7 +35,7 @@ priceout/
   extension/       # Manifest V3 browser extension (detect → pre-fill → user-confirm)
   visualization/   # B2B price-transparency dashboard
   data/curated-skus/  # hand-picked SKU seed protocol (Baby Index pilot)
-  docs/            # compliance, guardrails, merge blueprint, LAUNCH, pilot, brand
+  docs/            # deploy guide, store listing, tester guide, brand assets
 ```
 
 ## Run it
@@ -92,8 +87,7 @@ and the dashboard.
 2. **Confound regression** — region × device × login controls on the crowd delta
    so aggregate premium claims survive a skeptic.
 3. **Dashboard auth** for B2B exports.
-4. **Extension options page** for the production API URL (spec in
-   [`docs/LAUNCH.md`](docs/LAUNCH.md)); today the API URL is hardcoded to
-   `localhost:8080`.
+4. **Extension options page** for the production API URL; today the API URL is
+   hardcoded to `localhost:8080`.
 5. **Real baseline source** behind `BaselineService` — only after resale rights
    are confirmed (guardrails §4); keep `USE_MOCK_DATA=true` until then.

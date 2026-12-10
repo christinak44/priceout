@@ -27,3 +27,14 @@ docs/PROJECT_LOG.md
 
 # Node / extension test harness (dev-only)
 node_modules/
+
+# Internal docs — strategy / business / research / project history.
+# Kept local only; not part of the public repo. (PROJECT_LOG.md already ignored above.)
+docs/PITCH.md
+docs/LAUNCH.md
+docs/CODE_COMPLETE.md
+docs/NAMING.md
+docs/BABY_INDEX_PILOT.md
+docs/COMPLIANCE.md
+docs/openprice-merge-blueprint.md
+docs/openprice-compliance-guardrails.md

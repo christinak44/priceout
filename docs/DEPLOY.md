@@ -63,6 +63,6 @@ curl -s -o /dev/null -w "%{http_code}\n" https://<your-host>/     # 200 (landing
 2. In the extension: right-click the icon → **Options** → set the API base URL to
    `https://<your-host>` → Save. (Or set `DEFAULT_API_BASE` in
    `extension/background.js` before zipping for the store.)
-3. Continue with the private-beta steps in [`LAUNCH.md`](LAUNCH.md).
+3. Reload the extension and confirm reports reach the new host.
 
 [issue #3]: https://github.com/christinak44/priceout/issues/3

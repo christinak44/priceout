@@ -6,9 +6,9 @@ PriceOut grows category wedges through a small, hand-picked SKU set rather than 
 
 All retailers use **voluntary crowd reports** as the only price signal. There is no server-side baseline lookup (no Keepa, no retailer API, no scraping). The peer median from multiple reporters is the reference.
 
-**Budget note:** $0 out-of-pocket for paid feeds during build. B2B monetization is planned separately — see [`../../docs/CODE_COMPLETE.md`](../../docs/CODE_COMPLETE.md).
+**Budget note:** $0 out-of-pocket for paid feeds during build.
 
-See [`../../docs/COMPLIANCE.md`](../../docs/COMPLIANCE.md) and [`../../docs/openprice-compliance-guardrails.md`](../../docs/openprice-compliance-guardrails.md).
+Data handling follows the crowd-only, no-scraping principles described in the project [`README`](../../README.md).
 
 ## Target scale
 
@@ -47,4 +47,4 @@ Each SKU is a JSON object:
 1. Pick products that represent real shopping behavior in the wedge.
 2. Use live product URLs when starting manual observations (patterns in JSON are illustrative).
 3. Append to the category JSON array; keep IDs unique across all files.
-4. Log the first observation date in [`../../docs/BABY_INDEX_PILOT.md`](../../docs/BABY_INDEX_PILOT.md) when manual checks begin.
+4. Log the first observation date when manual checks begin.
