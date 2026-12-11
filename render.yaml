@@ -13,11 +13,10 @@ services:
     dockerfilePath: ./Dockerfile
     healthCheckPath: /health
     autoDeploy: true
-    # Skip redeploys for commits that only touch backups/ (the nightly DB-snapshot
-    # Action) — those change no backend code, so rebuilding is pure waste.
-    buildFilters:
-      ignoredPaths:
-        - backups/**
+    # NOTE: build filters (skip redeploys for commits that only touch backups/,
+    # the nightly DB-snapshot Action) are set in the Render dashboard UI, not here
+    # — Render's Blueprint schema rejects `buildFilters` on a docker-runtime service.
+    # Dashboard: service priceout-api -> Settings -> Build Filters -> Ignored Paths -> backups/**
     envVars:
       - key: USE_MOCK_DATA
         value: "true"
