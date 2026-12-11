@@ -38,3 +38,6 @@ docs/BABY_INDEX_PILOT.md
 docs/COMPLIANCE.md
 docs/openprice-merge-blueprint.md
 docs/openprice-compliance-guardrails.md
+
+# DB backups live in the PRIVATE priceout-backups repo — NEVER track user-level data here.
+backups/
